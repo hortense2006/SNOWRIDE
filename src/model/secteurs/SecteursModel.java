@@ -1,9 +1,12 @@
 package model.secteurs;
 import model.map.Arc;
 import model.map.Plan;
-
 import java.io.IOException;
 import java.util.*;
+/**
+ * Gère les relations d'adjacence entre les secteurs du domaine
+ * et leur coloration à l'aide de l'algorithme de Welsh-Powell.
+ */
 public class SecteursModel {
     // ATTRIBUTS
     private final FichiersSecteurs fichierSecteurs;

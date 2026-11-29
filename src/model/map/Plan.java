@@ -3,7 +3,11 @@ package model.map;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-
+/** La classe Plan eprésente le graphe du domaine skiable.
+ * Elle centralise les sommets et les arcs, leur chargement,
+ * leur consultation et la modification de leur état.
+ * Elle contient des attributs, un constructeur, 4 getters et deux méthodes :
+ * une qui charge le plan, et l'autre qui s'occupe de l'ouverture/fermeture des pistes & remontées*/
 public class Plan {
 
     // ATTRIBUTS

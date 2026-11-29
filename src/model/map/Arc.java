@@ -3,7 +3,12 @@ package model.map;
 import java.io.IOException;
 import java.util.HashMap;
 
-/*Le fichier Arc représente les liaisons, une succession d'arcs peut représenter une piste, ou une remontée*/
+/**Le fichier Arc représente les liaisons.
+ *Une succession d'arcs peut représenter une piste, ou une remontée.
+ *Il définit les caractéristiques communes aux segments de pistes
+ * et de remontées mécaniques.
+ * Cette classe contient des attributs, un constructeur, 5 getters, un setter, et une méthode
+ * permettant de charger les arcs (A COMPLETER)*/
 public abstract class Arc {
 
     //ATTRIBUTS

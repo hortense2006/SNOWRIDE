@@ -1,9 +1,10 @@
 package model.map;
-
+/** Cette classe représente un segment de piste du domaine skiable.
+ * On y définit sa difficulté, son type de glisse et la piste associée.
+ * Il y a des attributs, un constructeur et 3 getters*/
 public class SegmentPiste extends Arc {
 
     //ATTRIBUTS
-
     private String difficulte;
     private String idPiste;
     private String typeGlisse; // Skis, luge, snowboard, ski + snowboard...

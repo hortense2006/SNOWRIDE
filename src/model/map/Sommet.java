@@ -4,7 +4,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
+/** cette classe représente un point du domaine skiable (intersection entre deux pistes,ou
+ * point fictif créé pour le projet)
+La classe contient ses caractéristiques et la liste de ses arcs sortants.
+ Il y a des attributs,un constructeur, 4 getters, et 4 méthodes, dont 1 à compléter.*/
 public class Sommet {
     private String nom;
     private String id;

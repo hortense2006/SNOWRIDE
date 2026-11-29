@@ -3,7 +3,7 @@ import exceptions.ExceptionPersonnalisable;
 
 import java.io.*;
 import java.util.*;
-/* La classe FichiersSecteurs sert à charger et sauvegarder des données. Elle permet de passer d'un fichier texte à des objets Java.
+/** La classe FichiersSecteurs sert à charger et sauvegarder des données. Elle permet de passer d'un fichier texte à des objets Java.
 * Elle contient des attributs, un constructeur, 2 getters, et les méthodes de chargements et sauvegarde des secteurs du domaine skiable*/
 public class FichiersSecteurs
 {

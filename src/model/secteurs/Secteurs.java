@@ -1,6 +1,7 @@
 package model.secteurs;
-/* La classe Secteurs définit un secteur.
- * Elle contient des attributs, un constructeur et 4 getters,*/
+/** La classe Secteurs définit un secteur du domaine skiable.
+ * Elle contient des attributs (nom, couleur, éléments du graphe associé),
+ * un constructeur et 4 getters.*/
 public class Secteurs
 {
     // ATTRIBUTS

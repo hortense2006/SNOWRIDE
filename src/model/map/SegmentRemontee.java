@@ -1,5 +1,7 @@
 package model.map;
-
+/** Cette classe représente un segment de remontée mécanique.
+ * On y définit son type, sa capacité et la remontée associée.
+ * Il y a les attributs associés à un segment de remontée, un constructeur, et 3 getters.*/
 public class SegmentRemontee extends Arc {
 
     //ATTRIBUTS
