@@ -1,4 +1,4 @@
-package model;
+package model.map;
 
 public class SegmentPiste extends Arc {
 
@@ -9,7 +9,7 @@ public class SegmentPiste extends Arc {
     private String typeGlisse; // Skis, luge, snowboard, ski + snowboard...
 
     //CONSTRUCTEUR
-    public SegmentPiste(String idArc, Sommet depart, Sommet arrivee, double distance,boolean etat, String difficulte, String idPiste, String typeGlisse) {
+    public SegmentPiste(String idArc, Sommet depart, Sommet arrivee, double distance, boolean etat, String difficulte, String idPiste, String typeGlisse) {
         super(idArc, depart, arrivee, distance,etat);
         this.difficulte = difficulte;
         this.idPiste = idPiste;

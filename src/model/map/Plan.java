@@ -1,9 +1,5 @@
-package model;
+package model.map;
 
-import exceptions.ExceptionPersonnalisable;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +34,9 @@ public class Plan {
         return planAussois.get(idSommet);
     }
     // METHODE n°1 : Pour ouvrir/fermer une piste entière/une remontée, il faut fermer tout les segments avec le même id
-    public void modifierEtatInfrastructure(String id, boolean etat){}
+    public void modifierEtatInfrastructure(String id, boolean etat){
+
+    }
 
     // METHODE n°2 : Permet de lire un plan et de le charger dans les elements necessaires
     public void chargerPlan(String nomFichier) throws IOException {

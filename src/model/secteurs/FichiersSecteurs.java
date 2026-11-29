@@ -1,4 +1,4 @@
-package model;
+package model.secteurs;
 import exceptions.ExceptionPersonnalisable;
 
 import java.io.*;
@@ -9,7 +9,7 @@ public class FichiersSecteurs
 {
     // ATTRIBUTS
     public String nomFichier;
-    private HashMap<String,Secteurs> secteurs;
+    private HashMap<String, Secteurs> secteurs;
 
     // CONSTRUCTEUR n°1
     public FichiersSecteurs(String nomFichier)

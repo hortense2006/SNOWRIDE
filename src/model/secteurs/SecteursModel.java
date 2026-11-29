@@ -1,6 +1,6 @@
-package model;
-import model.Arc;
-import model.Plan;
+package model.secteurs;
+import model.map.Arc;
+import model.map.Plan;
 
 import java.io.IOException;
 import java.util.*;
@@ -8,7 +8,7 @@ public class SecteursModel {
     // ATTRIBUTS
     private final FichiersSecteurs fichierSecteurs;
     private final Plan plan;
-    private HashMap<String,Secteurs> secteurs;
+    private HashMap<String, Secteurs> secteurs;
     private Map<String, Set<String>> voisins; // Représentation du graphe sous forme de listes d'adjacences
 
     // CONSTRUCTEUR
@@ -21,7 +21,7 @@ public class SecteursModel {
     }
 
     // GETTER n°1
-    public Map<String, Secteurs> getSecteurs()
+    public HashMap<String, Secteurs> getSecteurs()
     {
         return secteurs;
     }

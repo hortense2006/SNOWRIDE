@@ -1,4 +1,4 @@
-package model;
+package model.secteurs;
 /* La classe Secteurs définit un secteur.
  * Elle contient des attributs, un constructeur et 4 getters,*/
 public class Secteurs

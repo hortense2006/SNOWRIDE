@@ -1,4 +1,4 @@
-package model;
+package model.map;
 
 public class SegmentRemontee extends Arc {
 
@@ -7,7 +7,7 @@ public class SegmentRemontee extends Arc {
     private String idRemontee;
     private int capacite;
     //CONSTRUCTEUR
-    public SegmentRemontee(String idArc, Sommet depart, Sommet arrivee, double distance,boolean etat, String  typeRemontee, String idRemontee, int capacite) {
+    public SegmentRemontee(String idArc, Sommet depart, Sommet arrivee, double distance, boolean etat, String  typeRemontee, String idRemontee, int capacite) {
         super(idArc, depart, arrivee, distance, etat);
         this.typeRemontee = typeRemontee;
         this.idRemontee = idRemontee;
