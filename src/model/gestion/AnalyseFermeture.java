@@ -1,5 +1,9 @@
 package model.gestion;
+import model.map.Plan;
 import model.map.Sommet;
+import model.secteurs.Secteurs;
+import model.secteurs.SecteursModel;
+
 import java.util.List;
 
 /**
@@ -9,8 +13,34 @@ import java.util.List;
  * la fermeture d'une piste/remontée ou d'un segment de piste/remontée.
  */
 public class AnalyseFermeture {
-    //METHODE n°1 : On cherche à savoir les sommets qui ont été fermés
-    public List<Sommet> rechercherSommetsInaccessibles(String id){}
+    // ATTRIBUTS
+    private Plan plan;
+    private SecteursModel sm;
+    private List<Sommet> sommetInaccessibles;
+    private List<Sommet> impasse;
+    private List<Secteurs> secteursInaccessibles;
+
+    // GETTER n°1
+    public List<Secteurs> getSecteursInaccessibles() {
+        return secteursInaccessibles;
+    }
+    // GETTER n°2
+    public List<Sommet> getImpasse() {
+        return impasse;
+    }
+    // GETTER n°3
+    public List<Sommet> getSommetInaccessibles() {
+        return sommetInaccessibles;
+    }
+
+    //METHODE n°1 : On cherche à savoir les sommets inaccessibles ou les impasses
+    public List<Sommet> rechercherSommets(String id){
+        return impasse;
+    }
     //METHODE n°2 : On cherche à savoir les conséquences de cette fermeture
     public void analyserFermeture(String id){}
+    // METHODE n°3 : On cherche les secteurs inaccessibles
+    public List<Secteurs> rechercherSecteursInaccessibles(){
+        return secteursInaccessibles;
+    }
 }
