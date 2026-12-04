@@ -23,23 +23,22 @@ public class RechercheItineraire extends Itineraire {
     public RechercheItineraire(Plan plan, Sommet depart, Sommet arrivee, String niveau, String typeGlisse){
         super(plan,depart,niveau,typeGlisse);
         this.arrivee = arrivee;
-        List<Arc> itineraire = new ArrayList<>();
+        this.itineraire = new ArrayList<>();
     }
 
     // GETTER n°1
-    public List<Arc> getItineraire(){}
-    public void setItineraire(List<Arc> itineraire){}
+    public List<Arc> getItineraire(){
+        return this.itineraire;
+    }
+    public void setItineraire(List<Arc> itineraire){
+        this.itineraire = itineraire;
+    }
     // METHODE n°2
     public List<Arc> bfs(){}
     // METHODE n°3
     public List<Arc> rechercherItineraire(){
-        Sommet sommetTrouve = null;
-
-        if (resultat.distances.getOrDefault(arrivee, Double.MAX_VALUE) != Double.MAX_VALUE) {
-            sommetTrouve = arrivee;
-        }
-        Itineraire cheminTrouve = reconstituerChemin(getDepart(), arrivee, sommetTrouve, resultat.predecesseurs);
-        this.itineraire = cheminTrouve.getChemin();
+        Itineraire resultat = dijkstra(getDepart(),arrivee);
+        this.itineraire = resultat.getChemin();
         return this.itineraire;
     }
     // METHODE n°4

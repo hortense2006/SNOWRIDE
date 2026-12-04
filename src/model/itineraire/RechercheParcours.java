@@ -28,7 +28,7 @@ public class RechercheParcours extends Itineraire{
         this.dureeMax = dureeMax;
         this.nombreDescentesMax = nombreDescentesMax;
         this.retourDepart = retourDepart;
-        List<Arc> parcours = new ArrayList<>();
+        this.parcours = new ArrayList<>();
     }
     // GETTER n°1
      public List<Arc> getParcours() {

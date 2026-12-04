@@ -63,7 +63,7 @@ public class Itineraire {
         }
         distances.put(depart, 0.0);
         file.add(Map.entry(depart, 0.0));
-        Sommet ArriveeTrouvee = null;
+        Sommet arriveeTrouvee = null;
 
         while (!file.isEmpty()) {
             Map.Entry<Sommet, Double> courant = file.poll(); //position où on se trouve
@@ -72,7 +72,7 @@ public class Itineraire {
                 continue;
             }
             if (u.equals(arrivee)) {
-                ArriveeTrouvee = u;
+                arriveeTrouvee = u;
                 break;
             }
 
@@ -90,7 +90,7 @@ public class Itineraire {
                     }
                 }
             }
-            return reconstituerChemin(depart, arrivee, ArriveeTrouvee, predecesseurs);// retourne l'objet contenant les deux trajets
+            return reconstituerChemin(depart, arrivee, arriveeTrouvee, predecesseurs);// retourne l'objet contenant les deux trajets
         }
     // METHODE n°6
     private boolean verifierContraintes( Arc arc){
