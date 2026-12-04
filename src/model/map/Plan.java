@@ -13,6 +13,8 @@ public class Plan {
     // ATTRIBUTS
     private Map<String, Sommet> planAussois; //plan du domaine skiable
     private HashMap<String, Arc> arcs; // Arcs (segments de piste ou de remontées)
+    private String idArc;
+    private String idSommet;
 
     //CONSTRUCTEUR
     public Plan() {
@@ -29,12 +31,12 @@ public class Plan {
         return arcs;
     }
     // GETTER n°3
-    public Arc getArc(String idArc) {
+    public Arc getArc() {
         return arcs.get(idArc);
     }
 
     // GETTER n°4
-    public Sommet getSommet(String idSommet) {
+    public Sommet getSommet() {
         return planAussois.get(idSommet);
     }
     // METHODE n°1 : Pour ouvrir/fermer une piste entière/une remontée, il faut fermer tout les segments avec le même id
