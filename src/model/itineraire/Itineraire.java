@@ -136,14 +136,36 @@ public class Itineraire {
     }
     // METHODE n°4
     private boolean verifierContraintes( Arc arc){
-        return true;
+        return false;
     }
     // METHODE n°5
-    /*public List<Arc> rechercherInfrastructure(String type){
-        Infrastructure resultat = dijkstra(getDepart(),arrivee);
-        this.itineraire = resultat.getChemin();
-        return this.itineraire;
-    }*/
+    public List<Arc> rechercherInfrastructure(String type) {
+
+        List<Arc> meilleurChemin = new ArrayList<>();
+        double distanceMin = Double.MAX_VALUE;
+
+        for (Sommet s : plan.getPlanAussois().values()) {
+
+            if (s instanceof Infrastructure) {
+
+                Infrastructure infra = (Infrastructure) s;
+
+                if (infra.getType().equalsIgnoreCase(type)) {
+                    Itineraire resultat = dijkstra(getDepart(), infra);
+                    List<Arc> chemin = resultat.getChemin();
+                    if (chemin.isEmpty() && !getDepart().equals(infra)) {
+                        continue;
+                    }
+                    double distance = calculerDistance(chemin);
+                    if (distance < distanceMin) {
+                        distanceMin = distance;
+                        meilleurChemin = chemin;
+                    }
+                }
+            }
+        }
+        return meilleurChemin;
+    }
     // METHODE n°6
     public double calculerDistance(List<Arc> chemin) {
         double distance = 0.0;
