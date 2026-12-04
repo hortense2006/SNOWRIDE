@@ -58,7 +58,7 @@ public class Itineraire {
         Map<Sommet, Arc> predecesseurs = new HashMap<>();
         PriorityQueue<Map.Entry<Sommet, Double>> file = new PriorityQueue<>(Map.Entry.comparingByValue());
 
-        for (Sommet s : plan.getSommet().values()) { //initialisation des distance à l'infinie
+        for (Sommet s : plan.getPlanAussois().values()) { //initialisation des distance à l'infinie
             distances.put(s, Double.MAX_VALUE);
         }
         distances.put(depart, 0.0);
