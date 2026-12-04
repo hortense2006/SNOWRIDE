@@ -12,28 +12,22 @@ import java.util.List;
  * avec ou sans retour au point de départ.
  * On va prendre en compte le type de piste, et le type de glisse (snowboard, ski, luge...)
  */
-public class RechercheParcours {
+public class RechercheParcours extends Itineraire{
     // ATTRIBUTS
-    private Plan plan;
-    private Sommet depart;
     private List<Arc> parcours;
     private double distanceMax;
     private double dureeMax;
     private int nombreDescentesMax;
     private boolean retourDepart;
-    private String niveau;
-    private String typeGlisse;
+
 
     // CONSTRUCTEUR
     public RechercheParcours(Plan plan,Sommet depart,double distanceMax,double dureeMax,int nombreDescentesMax, boolean retourDepart, String niveau, String typeGlisse) {
-        this.plan = plan;
-        this.depart = depart;
+        super(plan,depart,niveau,typeGlisse);
         this.distanceMax = distanceMax;
         this.dureeMax = dureeMax;
         this.nombreDescentesMax = nombreDescentesMax;
         this.retourDepart = retourDepart;
-        this.niveau = niveau;
-        this.typeGlisse = typeGlisse;
         List<Arc> parcours = new ArrayList<>();
     }
     // GETTER n°1
@@ -52,6 +46,5 @@ public class RechercheParcours {
     public List<Arc> rechercherInfrastructure(String type){}
     // METHODE n°5
     public double calculerDistance(){}
-    // METHODE n°6
-    private boolean verifierContraintes( Arc arc){}
+
 }
