@@ -1,4 +1,4 @@
-package model.Itineraire;
+package model.itineraire;
 /**
  * Cette classe permet de rechercher un itinéraire dans le domaine skiable selon
  * les critères de l'usager ou du groupe.
