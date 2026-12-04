@@ -17,14 +17,16 @@ public abstract class Arc {
     private final Sommet arrivee;
     private double distance;
     private boolean etat; //ouvert ou fermé
+    private double duree;
 
     // CONSTRUCTEUR
-    public Arc(String idArc, Sommet depart, Sommet arrivee, double distance,boolean etat) {
+    public Arc(String idArc, Sommet depart, Sommet arrivee, double distance,boolean etat, double duree) {
         this.idArc = idArc;
         this.depart = depart;
         this.arrivee = arrivee;
         this.distance = distance;
         this.etat = etat;
+        this.duree = duree;
     }
 
     //GETTER n°1
@@ -50,6 +52,10 @@ public abstract class Arc {
     // GETTER n°6
     public void setEtat(boolean etat) {
         this.etat = etat;
+    }
+    // GETTER n°7
+    public double getDuree() {
+        return duree;
     }
 
     // METHODE n°1

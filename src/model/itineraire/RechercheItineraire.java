@@ -41,11 +41,17 @@ public class RechercheItineraire extends Itineraire {
         return this.itineraire;
     }
     // METHODE n°2
-    public List<Arc> rechercherInfrastructure(String type){}
+    public double calculerDistance(){
+        return super.calculerDistance(itineraire);
+    }
     // METHODE n°3
-    public double calculerDistance(){}
+    public double calculerDuree(){
+        double duree = 0.0;
+        for (Arc a : itineraire) {
+            duree += a.getDuree();
+        }
+        return duree;
+    }
     // METHODE n°4
-    public double calculerDuree(){}
-    // METHODE n°5
     public List<Arc> rechercherItinéraireGroupe(Groupe g){}
 }

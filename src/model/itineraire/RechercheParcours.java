@@ -39,12 +39,20 @@ public class RechercheParcours extends Itineraire{
         return 15;
     }
     // METHODE n°2
-    public List<Arc> rechercherParcoursAvecRetour(){}
+    public List<Arc> rechercherParcoursAvecRetour(){
+        Itineraire resultat = dijkstra(getDepart(),arrivee);
+        this.parcours = resultat.getChemin();
+        return this.parcours;
+    }
     // METHODE n°3
-    public List<Arc> rechercherParcoursSansRetour(){}
+    public List<Arc> rechercherParcoursSansRetour(){
+        Itineraire resultat = dijkstra(getDepart(),arrivee);
+        this.parcours = resultat.getChemin();
+        return this.parcours;
+    }
     // METHODE n°4
-    public List<Arc> rechercherInfrastructure(String type){}
-    // METHODE n°5
-    public double calculerDistance(){}
+    public double calculerDistance(){
+        return super.calculerDistance(parcours);
+    }
 
 }

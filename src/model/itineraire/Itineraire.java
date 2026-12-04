@@ -2,6 +2,7 @@ package model.itineraire;
 
 import exceptions.ExceptionPersonnalisable;
 import model.map.Arc;
+import model.map.Infrastructure;
 import model.map.Plan;
 import model.map.Sommet;
 
@@ -129,5 +130,19 @@ public class Itineraire {
     // METHODE n°4
     private boolean verifierContraintes( Arc arc){
         return true;
+    }
+    // METHODE n°5
+    /*public List<Arc> rechercherInfrastructure(String type){
+        Infrastructure resultat = dijkstra(getDepart(),arrivee);
+        this.itineraire = resultat.getChemin();
+        return this.itineraire;
+    }*/
+    // METHODE n°6
+    public double calculerDistance(List<Arc> chemin) {
+        double distance = 0.0;
+        for (Arc a : chemin) {
+            distance += a.getDistance();
+        }
+        return distance;
     }
 }
