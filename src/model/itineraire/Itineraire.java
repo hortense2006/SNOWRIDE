@@ -37,6 +37,14 @@ public class Itineraire {
     public Sommet getDepart() {
         return depart;
     }
+    // SETTER n°1
+    protected void setNiveau(String niveau) {
+        this.niveau = niveau;
+    }
+    // SETTER n°2
+    protected void setTypeGlisse(String typeGlisse) {
+        this.typeGlisse = typeGlisse;
+    }
     // METHODE n°1
     public Itineraire reconstituerChemin (Sommet depart, Sommet arrivee, Sommet ArriveeTrouvee, Map<Sommet, Arc> predecesseurs) { //méthode qui servira à l'affichage d'un chemin
         if (ArriveeTrouvee == null) {
@@ -82,7 +90,6 @@ public class Itineraire {
                 if (!verifierContraintes(a)) {
                     continue;
                 }
-
                     Sommet v = a.getArrivee();
                     double newDist = distances.get(u) + a.getDistance();
                     if (newDist < distances.get(v)) {

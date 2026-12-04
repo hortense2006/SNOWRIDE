@@ -18,7 +18,7 @@ public class Groupe {
     public Groupe(String idGroupe, String nomGroupe) {
         this.idGroupe = idGroupe;
         this.nomGroupe = nomGroupe;
-        List<Membre> membres = new ArrayList<Membre>();
+        this.membres = new ArrayList<Membre>();
     }
 
     // GETTER n°1

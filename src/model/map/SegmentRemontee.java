@@ -9,8 +9,8 @@ public class SegmentRemontee extends Arc {
     private String idRemontee;
     private int capacite;
     //CONSTRUCTEUR
-    public SegmentRemontee(String idArc, Sommet depart, Sommet arrivee, double distance, boolean etat, String  typeRemontee, String idRemontee, int capacite) {
-        super(idArc, depart, arrivee, distance, etat);
+    public SegmentRemontee(String idArc, Sommet depart, Sommet arrivee, double distance, boolean etat,double duree, String  typeRemontee, String idRemontee, int capacite) {
+        super(idArc, depart, arrivee, distance, etat,duree);
         this.typeRemontee = typeRemontee;
         this.idRemontee = idRemontee;
         this.capacite = capacite;

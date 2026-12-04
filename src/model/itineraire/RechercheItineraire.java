@@ -34,10 +34,17 @@ public class RechercheItineraire extends Itineraire {
     public void setItineraire(List<Arc> itineraire){
         this.itineraire = itineraire;
     }
-    // METHODE n°1
-    public List<Arc> rechercherItineraire(){
-        Itineraire resultat = dijkstra(getDepart(),arrivee);
+    // METHODE n°1 : recherche d'un itinéraire, méthode commune à un usager seul et à un groupe
+    // Si usager seul : rechercherItineraire(null), sinon rechercherItineraire(g)
+    public List<Arc> rechercherItineraire(Groupe g) {
+
+        if (g != null) {
+            setNiveau(g.getNiveauMinimal());
+            // Vérifier la compatibilité des types de glisse
+        }
+        Itineraire resultat = dijkstra(getDepart(), arrivee);
         this.itineraire = resultat.getChemin();
+
         return this.itineraire;
     }
     // METHODE n°2
@@ -52,6 +59,4 @@ public class RechercheItineraire extends Itineraire {
         }
         return duree;
     }
-    // METHODE n°4
-    public List<Arc> rechercherItinéraireGroupe(Groupe g){}
 }

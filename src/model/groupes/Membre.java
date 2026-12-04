@@ -5,4 +5,12 @@ package model.groupes;
  * pour la recherche d'itinéraires et de parcours.
  */
 public class Membre {
+
+    // ATTRIBUTS
+    private String idMembre;
+    private String nom;
+    private String niveau;
+    private String typeGlisse;
+    private double vitesse;
+    private boolean enfant;
 }
