@@ -29,7 +29,7 @@ public class Plan {
         return arcs;
     }
     // GETTER n°3
-    public Arc getArc(String idSommet) {
+    public Arc getArc(String idArc) {
         return arcs.get(idArc);
     }
 
