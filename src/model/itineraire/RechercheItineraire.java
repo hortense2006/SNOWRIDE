@@ -1,4 +1,5 @@
 package model.itineraire;
+import exceptions.ExceptionPersonnalisable;
 import model.groupes.Groupe;
 import model.map.Arc;
 import model.map.Plan;
@@ -33,8 +34,39 @@ public class RechercheItineraire extends Itineraire {
     public void setItineraire(List<Arc> itineraire){
         this.itineraire = itineraire;
     }
-    // METHODE n°2
-    public List<Arc> bfs(){}
+    // METHODE n°2 : Calcul du plus court chemin  ( méthode bsf)
+    public Itineraire bfs(Sommet depart, Sommet arrivee) throws ExceptionPersonnalisable
+    {
+        Map<Sommet, Arc> predecesseurs = new HashMap<>(); //mémoire pour garder toutes les stations passées
+        Queue<Arc> fileArcs = new LinkedList<>();
+        predecesseurs.put(depart, null);
+        fileArcs.addAll(depart.getArcsSortants());
+        Sommet arriveeTrouvee = null;
+        if(depart.equals(arrivee)){
+            arriveeTrouvee = depart;
+        }
+        while (!fileArcs.isEmpty() && arriveeTrouvee == null)
+        { // tant que le fichier n'est pas vide et qu'on est pas arrivé
+            Arc arcCourant = fileArcs.poll(); //initialise l'arc sur lequel on est
+            if(!verifierContraintes(arcCourant)){
+                continue;
+            }
+            Sommet successeur = arcCourant.getArrivee(); // regarde la station qui arrive
+            if (!predecesseurs.containsKey(successeur))
+            { //pour ne pas tourner en rond
+                predecesseurs.put(successeur, arcCourant); //met en mémoir l'arc qu'on vient de fair et la station d'avant
+                if (successeur.equals(arrivee))
+                { // arrête si l'arrivé est trouver
+                    arriveeTrouvee = successeur;
+                }
+                else
+                {
+                    fileArcs.addAll(successeur.getArcsSortants()); //sinon on continue
+                }
+            }
+        }
+        return reconstituerChemin(depart,arrivee, arriveeTrouvee, predecesseurs);//pour afficher grace à la méthode dans afficher itinéraire
+    }
     // METHODE n°3
     public List<Arc> rechercherItineraire(){
         Itineraire resultat = dijkstra(getDepart(),arrivee);
