@@ -92,7 +92,11 @@ public class Authentification {
     }
     // METHODE n°4
     public void deconnexion(){
-        this.profilActif = null;
+        if (profilActif != null)
+        {
+            profilActif.setEstConnecte(false);
+            this.profilActif = null;
+        }
         reinitialiserTentatives();
     }
     // METHODE n°5
@@ -108,7 +112,9 @@ public class Authentification {
         return nbTentatives >= MAX_TENTATIVES;
     }
     // METHODE n°7
-    private void reinitialiserTentatives(){}
+    private void reinitialiserTentatives(){
+        this.nbTentatives = 0;
+    }
     // METHODE n°8
     public void chargerProfils(){}
     // METHODE n°9

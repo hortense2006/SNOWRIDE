@@ -42,14 +42,8 @@ public class Main {
         // INITIALISATION DES PROFILS
         FichiersProfil f = new FichiersProfil(NOM_FICHIER_USERS);
         Authentification auth = new Authentification(NOM_FICHIER_USERS, null);
-        // INITIALISATION DES CONTROLLERS
-        ItineraireController itineraireC = new ItineraireController(plan);
-        AuthentificationController authC = new AuthentificationController();
-        UsagerController usagerC = new UsagerController();
-        GestionnaireController gestionnaireC = new GestionnaireController();
-        GroupeController groupeC = new GroupeController();
 
-// INITIALISATION DES VIEWS
+        // INITIALISATION DES VIEWS
         PlanView planV = new PlanView();
         ItineraireView itineraireV = new ItineraireView();
         ConnexionView connexionV = new ConnexionView();
@@ -57,6 +51,13 @@ public class Main {
         GestionnaireView gestionnaireV = new GestionnaireView();
         GroupeView groupeV = new GroupeView();
         HistoriqueView historiqueV = new HistoriqueView();
+
+        // INITIALISATION DES CONTROLLERS
+        ItineraireController itineraireC = new ItineraireController(plan);
+        AuthentificationController authC = new AuthentificationController(auth,connexionV);
+        UsagerController usagerC = new UsagerController();
+        GestionnaireController gestionnaireC = new GestionnaireController();
+        GroupeController groupeC = new GroupeController();
         while (!exitAll)  //permet de faire tourner l'application sans fin tant que exitAll n'a pas été choisi
         {
             System.out.println("Choisissez votre profil : " +
