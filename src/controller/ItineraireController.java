@@ -52,13 +52,10 @@ public class ItineraireController {
      * @param g groupe concerné, ou null pour un usager seul
      * @return liste ordonnée des arcs, vide si aucun chemin
      */
-    public List<Arc> rechercherItineraire(
-            Sommet depart, Sommet arrivee,
-            String niveau, String typeGlisse, Groupe g) {
+ 
 
-        this.rechercheItineraire = new RechercheItineraire(
-                plan, depart, arrivee, niveau, typeGlisse);
-
+    public List<Arc> rechercherItineraire(Sommet depart, Sommet arrivee, String niveau, String typeGlisse, Groupe g) {
+        this.rechercheItineraire = new RechercheItineraire(plan, depart, arrivee, niveau, typeGlisse);
         return rechercheItineraire.rechercherItineraire(g);
     }
 

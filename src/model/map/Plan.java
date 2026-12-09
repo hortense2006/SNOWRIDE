@@ -50,7 +50,7 @@ public class Plan {
             this.planAussois = Sommet.chargerSommets(nomFichier);
         }
         else if(nomFichier.equals("arcs.txt")){
-            this.arcs = Arc.chargerArcs(nomFichier);
+            this.arcs = Arc.chargerArcs(nomFichier,planAussois);
         }
     }
 }

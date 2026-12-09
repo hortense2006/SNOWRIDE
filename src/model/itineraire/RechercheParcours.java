@@ -1,6 +1,7 @@
 package model.itineraire;
 import model.map.Arc;
 import model.map.Plan;
+import model.map.SegmentPiste;
 import model.map.Sommet;
 
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ public class RechercheParcours extends Itineraire{
     private double dureeMax;
     private int nombreDescentesMax;
     private boolean retourDepart;
+    private int nbDescentes;
 
 
     // CONSTRUCTEUR
@@ -36,7 +38,16 @@ public class RechercheParcours extends Itineraire{
      }
      // METHODE n°1
     public int compterDescentes(){
-        return 15;
+        nbDescentes = 0;
+
+        for (Arc a : parcours)
+        {
+            if (a instanceof SegmentPiste)
+            {
+                nbDescentes += 1;
+            }
+        }
+        return nbDescentes  ;
     }
     // METHODE n°2
     public List<Arc> rechercherParcoursAvecRetour(){

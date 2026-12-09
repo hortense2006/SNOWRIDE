@@ -65,7 +65,6 @@ public class Authentification {
             return false;
         }
     }
-    // METHODE n°3 : connexion
     // METHODE n°3 : Connexion
     public boolean connexion(String id, String password)
     {
