@@ -3,8 +3,8 @@ import model.secteurs.*;
 import controller.*;
 import view.*;
 import model.utilisateurs.*;
+import model.gestion.AnalyseFermeture;
 import java.io.IOException;
-import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -40,32 +40,31 @@ public class Main {
         FichiersSecteurs fs = new FichiersSecteurs(NOM_FICHIER_SECTEURS);
         SecteursModel secteursM = new SecteursModel(fs, plan);
         // INITIALISATION DES PROFILS
-        FichiersProfil f = new FichiersProfil(NOM_FICHIER_USERS);
         Authentification auth = new Authentification(NOM_FICHIER_USERS, null);
-        Usager usager = null;
+        AnalyseFermeture analyse = new AnalyseFermeture();
 
-        // INITIALISATION DES VIEWS
-        PlanView planV = new PlanView();
-        ItineraireView itineraireV = new ItineraireView();
-        ConnexionView connexionV = new ConnexionView();
-        UsagerView usagerV = new UsagerView();
-        GestionnaireView gestionnaireV = new GestionnaireView();
-        GroupeView groupeV = new GroupeView();
-        HistoriqueView historiqueV = new HistoriqueView();
+        // INITIALISATION DES VIEWS (un seul Scanner partagé)
+        AccueilView accueilV = new AccueilView(sc);
+        PlanView planV = new PlanView(sc);
+        ItineraireView itineraireV = new ItineraireView(sc);
+        ConnexionView connexionV = new ConnexionView(sc);
+        UsagerView usagerV = new UsagerView(sc);
+        GestionnaireView gestionnaireV = new GestionnaireView(sc);
+        GroupeView groupeV = new GroupeView(sc);
+        HistoriqueView historiqueV = new HistoriqueView(sc);
 
         // INITIALISATION DES CONTROLLERS
-        ItineraireController itineraireC = new ItineraireController(plan);
-        AuthentificationController authC = new AuthentificationController(auth,connexionV);
-        UsagerController usagerC = new UsagerController();
-        GestionnaireController gestionnaireC = new GestionnaireController();
-        GroupeController groupeC = new GroupeController();
+        AuthentificationController authC = new AuthentificationController(auth, connexionV);
+        ItineraireController itineraireC = new ItineraireController(plan, auth, itineraireV);
+        UsagerController usagerC = new UsagerController(auth, usagerV);
+        GroupeController groupeC = new GroupeController(auth, itineraireC, groupeV);
+        GestionnaireController gestionnaireC = new GestionnaireController(
+                plan, analyse, secteursM, auth, gestionnaireV, historiqueV);
+
+        accueilV.afficherBienvenue();
         while (!exitAll)  //permet de faire tourner l'application sans fin tant que exitAll n'a pas été choisi
         {
-            System.out.println("Choisissez votre profil : " +
-                    "\n 1. utilisateur" +
-                    "\n 2. gestionnaire" +
-                    "\n 3. quitter");
-            typeUser = sc.nextInt();
+            typeUser = accueilV.afficherMenuProfil();
             exit = false;
             switch (typeUser)
             {
@@ -73,112 +72,44 @@ public class Main {
                 {
                     while (!exit)
                     {
-                        System.out.println("Que souhaitez-vous faire :");
-                        System.out.println("\n 1. Me connecter"+
-                                "\n 2. M'inscrire"+
-                                "\n 3. Changer de type d'utilisateur");
-                        choix = sc.nextInt();
-                        sc.nextLine();
+                        choix = accueilV.afficherMenuConnexionUsager();
                         switch (choix)
                         {
                             case 1 : // Connexion
                             {
-                                if (!authC.connexion())
-                                {
-                                    break;
-                                }
-                                deconnexion = false;
+                                deconnexion = !authC.connexion();
 
                                 while (!deconnexion)
                                 {
-                                    System.out.println("Que souhaitez-vous faire :" +
-                                            "\n 1. Consulter le domaine skiable" +
-                                            "\n 2. Rechercher un itinéraire" +
-                                            "\n 3. Rechercher un parcours" +
-                                            "\n 4. Rechercher une infrastructure" +
-                                            "\n 5. Gérer mes groupes" +
-                                            "\n 6. Rechercher un point de rendez-vous" +
-                                            "\n 7. Gérer mes forfaits" +
-                                            "\n 8. Gérer mon profil" +
-                                            "\n 9. Me déconnecter");
-
-                                    choix = sc.nextInt();
-                                    sc.nextLine();
-
+                                    choix = accueilV.afficherMenuUsager();
                                     switch (choix)
                                     {
-                                        case 1: // Consultation du domaine
-                                        {
-                                            planV.afficherPlan(plan);
-                                            break;
-                                        }
-                                        case 2: // Recherche d'itinéraire
-                                        {
-                                            System.out.println("Nom du point de départ :");
-                                            Sommet depart = plan.getSommet(sc.nextLine());
-                                            System.out.println("Nom du point d'arrivée :");
-                                            Sommet arrivee = plan.getSommet(sc.nextLine());
-                                            Usager usager = (Usager) auth.getProfilActif();
-                                            List<Arc> chemin = itineraireC.rechercherItineraire(depart, arrivee, usager.getNiveau(), usager.getTypeGlisse(), null);
-
-                                            itineraireV.afficherItineraire(chemin);
-                                            break;
-                                        }
-                                        case 3: // Recherche de parcours
-                                        {
-                                            itineraireC.rechercherParcours();
-                                            break;
-                                        }
-                                        case 4: // Recherche d'infrastructure
-                                        {
-                                            itineraireC.rechercherInfrastructure();
-                                            break;
-                                        }
-                                        case 5: // Gestion des groupes
-                                        {
-                                            groupeC.gererGroupes();
-                                            break;
-                                        }
-                                        case 6: // Point de rendez-vous
-                                        {
-                                            groupeC.rechercherPointRendezVous();
-                                            break;
-                                        }
-                                        case 7: // Gestion des forfaits
-                                        {
-                                            groupeC.gererForfaits();
-                                            break;
-                                        }
-                                        case 8: // Gestion du profil
-                                        {
-                                            usagerC.modifierProfil();
-                                            break;
-                                        }
+                                        case 1: planV.afficherPlan(plan); break;                 // Consultation du domaine
+                                        case 2: itineraireC.rechercherItineraire(); break;       // Recherche d'itinéraire
+                                        case 3: itineraireC.rechercherParcours(); break;         // Recherche de parcours
+                                        case 4: itineraireC.rechercherInfrastructure(); break;   // Recherche d'infrastructure
+                                        case 5: groupeC.gererGroupes(); break;                   // Gestion des groupes
+                                        case 6: groupeC.rechercherPointRendezVous(); break;      // Point de rendez-vous
+                                        case 7: groupeC.gererForfaits(); break;                  // Gestion des forfaits
+                                        case 8: usagerC.modifierProfil(); break;                 // Gestion du profil
                                         case 9: // Déconnexion
                                         {
-                                            auth.deconnexion();
+                                            authC.deconnexion();
                                             deconnexion = true;
-                                            break;
-                                        }
-                                        default:
-                                        {
-                                            System.out.println("Choix invalide");
                                             break;
                                         }
                                     }
                                 }
                                 break;
                             }
-                            case 2 :
+                            case 2 : // Inscription
                             {
-                                auth.creerCompte(usager);
+                                authC.inscription();
                                 break;
                             }
                             case 3 :// Changement d'utilisateur
                             {
                                 exit = true;
-                                System.out.println("\n Changement d'utilisateur");
-                                sc.nextLine();
                                 break;
                             }
                         }
@@ -187,72 +118,23 @@ public class Main {
                 }
                 case 2: // GESTIONNAIRE
                 {
-                    if (!authC.connexion())// Connexion
-                    {
-                        break;
-                    }
+                    exit = !authC.connexion(); // retour à l'accueil si la connexion échoue
                     while (!exit)
-                    { //permet de faire tourner l'application utilisateur tant qu'on a pas demandé de changer de type d'utilisateur
-                        System.out.println("Que souhaitez-vous faire :");
-                        System.out.println("Que souhaitez-vous faire :" +
-                                "\n 1. Consulter le domaine skiable" +
-                                "\n 2. Modifier l'état d'une piste" +
-                                "\n 3. Modifier l'état d'une remontée" +
-                                "\n 4. Modifier l'état d'une infrastructure" +
-                                "\n 5. Analyser les conséquences d'une fermeture" +
-                                "\n 6. Consulter les secteurs" +
-                                "\n 7. Consulter l'historique des modifications" +
-                                "\n 8. Me déconnecter");
-                        choix = sc.nextInt();
-                        sc.nextLine();
+                    { //permet de faire tourner l'application gestionnaire tant qu'on ne s'est pas déconnecté
+                        choix = accueilV.afficherMenuGestionnaire();
                         switch (choix)
                         {
-                            case 1:// Affichage du plan
-                            {
-                                planV.afficherPlan(plan);
-                                break;
-                            }
-                            case 2:
-                            {
-                                gestionnaireC.modifierEtatPiste();
-                                break;
-                            }
-                            case 3:
-                            {
-                                gestionnaireC.modifierEtatRemontee();
-                                break;
-                            }
-                            case 4:
-                            {
-                                gestionnaireC.modifierEtatInfrastructure();
-                                break;
-                            }
-                            case 5:
-                            {
-                                gestionnaireC.analyserFermeture();
-                                break;
-                            }
-                            case 6:
-                            {
-                                gestionnaireC.consulterSecteurs();
-                                break;
-                            }
-                            case 7:
-                            {
-                                Gestionnaire gestionnaire = (Gestionnaire) auth.getProfilActif();
-
-                                historiqueV.afficherHistorique(gestionnaire.getModifications());
-                                break;
-                            }
+                            case 1: planV.afficherPlan(plan); break;
+                            case 2: gestionnaireC.modifierEtatPiste(); break;
+                            case 3: gestionnaireC.modifierEtatRemontee(); break;
+                            case 4: gestionnaireC.modifierEtatInfrastructure(); break;
+                            case 5: gestionnaireC.analyserFermeture(); break;
+                            case 6: gestionnaireC.consulterSecteurs(); break;
+                            case 7: gestionnaireC.consulterHistorique(); break;
                             case 8:
                             {
-                                auth.deconnexion();
+                                authC.deconnexion();
                                 exit = true;
-                                break;
-                            }
-                            default:
-                            {
-                                System.out.println("Choix invalide");
                                 break;
                             }
                         }
@@ -262,10 +144,11 @@ public class Main {
                 case 3: // sortie du programme
                 {
                     exitAll = true;
-                    System.out.println("\n Au revoir. ");
+                    accueilV.afficherAuRevoir();
                     break;
                 }
             }
         }
+        sc.close();
     }
 }
