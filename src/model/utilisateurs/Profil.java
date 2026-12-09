@@ -19,7 +19,6 @@ public class Profil {
         this.prenom = prenom;
         this.password = password;
     }
-    public Profil(){}
     // GETTER n°1
     public String getIdProfil() {
         return idProfil;
@@ -34,8 +33,6 @@ public class Profil {
     }
     // GETTER n°4
     public String getMdp() {return password;}
-    // METHODE n°1
-    public boolean verifierPassword(String password) {}
     // SETTER n°1
     public void setPassword(String password) {
         this.password = password;

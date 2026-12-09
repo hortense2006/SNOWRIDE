@@ -30,10 +30,6 @@ public class Authentification {
         return profilActif;
     }
     // GETTER n°2
-    public int getNbTentative() {
-        return nbTentatives;
-    }
-    // GETTER n°3
     public boolean estConnecte(){
         return profilActif != null;
     }
