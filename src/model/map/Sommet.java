@@ -1,7 +1,10 @@
 package model.map;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 /** cette classe représente un point du domaine skiable (intersection entre deux pistes,ou
@@ -53,8 +56,45 @@ public class Sommet {
     public String toString() { //afficher détail
         return "Sommet: " + nom + "(altitude : " + altitude + ")";
     }
-    // METHODE n°4
-    public static Map<String,Sommet> chargerSommets(String nomFichier) throws IOException {
-        return null;
+    // METHODE n°4 : Chargement des sommets
+    public static Map<String, Sommet> chargerSommets(String nomFichier) throws IOException
+    {
+        Map<String, Sommet> sommets = new HashMap<>();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(nomFichier)))
+        {
+            String ligne;
+
+            while ((ligne = br.readLine()) != null)
+            {
+                // Ignorer les commentaires et les lignes vides
+                if (ligne.isBlank() || ligne.startsWith("#"))
+                {
+                    continue;
+                }
+
+                String[] elements = ligne.split(";", -1);
+
+                String id = elements[0];
+                String nom = elements[1];
+                double altitude = Double.parseDouble(elements[2]);
+                String type = elements[3];
+
+                Sommet sommet;
+
+                if (type.equals("Piste"))
+                {
+                    sommet = new Sommet(nom, id, altitude);
+                }
+                else
+                {
+                    sommet = new Infrastructure(nom, id, altitude, type);
+                }
+
+                sommets.put(id, sommet);
+            }
+        }
+
+        return sommets;
     }
 }

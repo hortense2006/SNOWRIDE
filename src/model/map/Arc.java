@@ -1,7 +1,10 @@
 package model.map;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
 
 /**Le fichier Arc représente les liaisons.
  *Une succession d'arcs peut représenter une piste, ou une remontée.
@@ -58,8 +61,62 @@ public abstract class Arc {
         return duree;
     }
 
-    // METHODE n°1
-    public static HashMap<String,Arc> chargerArcs(String nomFichier) throws IOException{
-        return null;
+    // METHODE n°1 : Chargement des arcs
+    public static HashMap<String, Arc> chargerArcs(String nomFichier, Map<String, Sommet> sommets) throws IOException
+    {
+        HashMap<String, Arc> arcs = new HashMap<>();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(nomFichier)))
+        {
+            String ligne;
+            while ((ligne = br.readLine()) != null)
+            {
+                // Ignorer les commentaires et les lignes vides
+                if (ligne.isBlank() || ligne.startsWith("#")) {continue;}
+                String[] elements = ligne.split(";", -1);
+                String id = elements[0];
+                String nom = elements[1];
+                String type = elements[2];
+                Sommet depart = sommets.get(elements[3]);
+                Sommet arrivee = sommets.get(elements[4]);
+                double distance = elements[5].isEmpty()
+                        ? Double.NaN
+                        : Double.parseDouble(elements[5]);
+
+                boolean etat = Boolean.parseBoolean(elements[6]);
+                String difficulte = elements[7];
+
+                // Donnee non renseignee dans le fichier
+                double duree = Double.NaN;
+
+                // Verification de l'existence des sommets
+                if (depart == null || arrivee == null)
+                {
+                    throw new IOException("Sommets introuvables pour " + id);
+                }
+
+                Arc arc;
+
+                if (type.equals("PISTE"))
+                {
+                    arc = new SegmentPiste(id, depart, arrivee, distance, etat, duree, difficulte, nom, "INCONNU");
+                }
+                else if (type.equals("REMONTEE"))
+                {
+                    arc = new SegmentRemontee(id, depart, arrivee, distance, etat, duree, "INCONNU", nom, -1);
+                }
+                else
+                {
+                    throw new IOException("Type d'arc inconnu : " + type);
+                }
+
+                arcs.put(id, arc);
+
+                // Ajout de l'arc aux arcs sortants du sommet
+                depart.ajouterArcSortant(arc);
+            }
+        }
+
+        return arcs;
     }
 }

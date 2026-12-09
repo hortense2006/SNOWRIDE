@@ -20,13 +20,8 @@ public class ItineraireController {
         this.plan = plan;
     }
     // METHODE n°1
-    public List<Arc> rechercherItineraire(
-            Sommet depart, Sommet arrivee,
-            String niveau, String typeGlisse, Groupe g) {
-
-        this.rechercheItineraire = new RechercheItineraire(
-                plan, depart, arrivee, niveau, typeGlisse);
-
+    public List<Arc> rechercherItineraire(Sommet depart, Sommet arrivee, String niveau, String typeGlisse, Groupe g) {
+        this.rechercheItineraire = new RechercheItineraire(plan, depart, arrivee, niveau, typeGlisse);
         return rechercheItineraire.rechercherItineraire(g);
     }
 }
