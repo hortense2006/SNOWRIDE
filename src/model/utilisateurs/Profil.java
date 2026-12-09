@@ -4,7 +4,7 @@ package model.utilisateurs;
  * Définit les caractéristiques communes aux comptes
  * des usagers et des gestionnaires.
  */
-public abstract class Profil {
+public class Profil {
     // ATTRIBUTS
     private String idProfil;
     private String nom;
@@ -18,6 +18,7 @@ public abstract class Profil {
         this.prenom = prenom;
         this.password = password;
     }
+    public Profil(){}
     // GETTER n°1
     public String getIdProfil() {
         return idProfil;

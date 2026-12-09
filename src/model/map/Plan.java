@@ -13,6 +13,8 @@ public class Plan {
     // ATTRIBUTS
     private Map<String, Sommet> planAussois; //plan du domaine skiable
     private HashMap<String, Arc> arcs; // Arcs (segments de piste ou de remontées)
+    final String NOM_FICHIER_ARCS = "src/fichiers_textes/arcs.txt";
+    final String NOM_FICHIER_SOMMETS = "src/fichiers_textes/sommets.txt";
 
     //CONSTRUCTEUR
     public Plan() {
@@ -44,11 +46,11 @@ public class Plan {
 
     // METHODE n°2 : Permet de lire un plan et de le charger dans les elements necessaires
     public void chargerPlan(String nomFichier) throws IOException {
-        if(nomFichier.equals("sommets")){
-            this.planAussois = Sommet.chargerSommets("sommets.txt");
+        if(nomFichier.equals("sommets.txt")){
+            this.planAussois = Sommet.chargerSommets(nomFichier);
         }
-        else if(nomFichier.equals("arcs")){
-            this.arcs = Arc.chargerArcs("arcs.txt");
+        else if(nomFichier.equals("arcs.txt")){
+            this.arcs = Arc.chargerArcs(nomFichier);
         }
     }
 }
