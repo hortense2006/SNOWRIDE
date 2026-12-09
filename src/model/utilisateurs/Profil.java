@@ -31,10 +31,13 @@ public class Profil {
     public String getPrenom() {
         return prenom;
     }
+    // GETTER n°4
+    public String getMdp() {return password;}
     // METHODE n°1
     public boolean verifierPassword(String password) {}
     // SETTER n°1
     public void setPassword(String password) {
         this.password = password;
     }
+
 }
