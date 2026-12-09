@@ -9,4 +9,8 @@ public class Infrastructure extends Sommet {
         super(nom, id, altitude);
         this.type = type;
     }
+    // GETTER n°1
+    public String getType() {
+        return type;
+    }
 }

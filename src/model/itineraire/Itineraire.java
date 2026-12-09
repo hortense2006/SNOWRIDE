@@ -37,6 +37,8 @@ public class Itineraire {
     public Sommet getDepart() {
         return depart;
     }
+    // GETTER n°3
+    public Sommet getArrivee() {return arrivee;}
     // SETTER n°1
     protected void setNiveau(String niveau) {
         this.niveau = niveau;

@@ -40,13 +40,13 @@ public class RechercheParcours extends Itineraire{
     }
     // METHODE n°2
     public List<Arc> rechercherParcoursAvecRetour(){
-        Itineraire resultat = dijkstra(getDepart(),arrivee);
+        Itineraire resultat = dijkstra(getDepart(),getArrivee());
         this.parcours = resultat.getChemin();
         return this.parcours;
     }
     // METHODE n°3
     public List<Arc> rechercherParcoursSansRetour(){
-        Itineraire resultat = dijkstra(getDepart(),arrivee);
+        Itineraire resultat = dijkstra(getDepart(),getArrivee());
         this.parcours = resultat.getChemin();
         return this.parcours;
     }
