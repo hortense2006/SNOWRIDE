@@ -115,8 +115,4 @@ public class Authentification {
     private void reinitialiserTentatives(){
         this.nbTentatives = 0;
     }
-    // METHODE n°8
-    public void chargerProfils(){}
-    // METHODE n°9
-    public void sauvegarderProfils(){}
 }

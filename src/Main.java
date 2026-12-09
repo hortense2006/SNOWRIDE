@@ -42,6 +42,7 @@ public class Main {
         // INITIALISATION DES PROFILS
         FichiersProfil f = new FichiersProfil(NOM_FICHIER_USERS);
         Authentification auth = new Authentification(NOM_FICHIER_USERS, null);
+        Usager usager = null;
 
         // INITIALISATION DES VIEWS
         PlanView planV = new PlanView();
@@ -82,7 +83,10 @@ public class Main {
                         {
                             case 1 : // Connexion
                             {
-                                authC.connexion();
+                                if (!authC.connexion())
+                                {
+                                    break;
+                                }
                                 deconnexion = false;
 
                                 while (!deconnexion)
@@ -167,7 +171,7 @@ public class Main {
                             }
                             case 2 :
                             {
-                                auth.creerCompte();
+                                auth.creerCompte(usager);
                                 break;
                             }
                             case 3 :// Changement d'utilisateur
@@ -183,7 +187,10 @@ public class Main {
                 }
                 case 2: // GESTIONNAIRE
                 {
-                    auth.connexion();// Connexion
+                    if (!authC.connexion())// Connexion
+                    {
+                        break;
+                    }
                     while (!exit)
                     { //permet de faire tourner l'application utilisateur tant qu'on a pas demandé de changer de type d'utilisateur
                         System.out.println("Que souhaitez-vous faire :");
