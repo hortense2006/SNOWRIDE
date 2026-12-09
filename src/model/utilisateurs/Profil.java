@@ -10,6 +10,7 @@ public class Profil {
     private String nom;
     private String prenom;
     private String password;
+    private boolean estConnecte;
 
     // CONSTRUCTEUR
     public Profil(String idProfil, String nom, String prenom, String password){
@@ -38,6 +39,12 @@ public class Profil {
     // SETTER n°1
     public void setPassword(String password) {
         this.password = password;
+    }
+    // SETTER n°2
+    public boolean setEstConnecte(boolean estConnecte)
+    {
+        this.estConnecte = estConnecte;
+        return estConnecte;
     }
 
 }

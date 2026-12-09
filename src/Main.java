@@ -81,7 +81,7 @@ public class Main {
                         {
                             case 1 : // Connexion
                             {
-                                auth.connexion();
+                                authC.connexion();
                                 deconnexion = false;
 
                                 while (!deconnexion)

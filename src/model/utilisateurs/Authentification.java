@@ -1,7 +1,7 @@
 package model.utilisateurs;
-
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /** Fonctionnalités commune au gestionnaire et à l'utilisateur
  * Connexion/déconnexion du gestionnaire ou de l'utilisateur
@@ -11,16 +11,19 @@ import java.util.Map;
 public class Authentification {
     // ATTRIBUTS
     private Map<String,Profil> profils;
+    private final FichiersProfil f;
     private int nbTentatives;
     private Profil profilActif;
-    private static int MAX_TENTATIVES = 3;
-    private String nomFichier;
+    private static final int MAX_TENTATIVES = 3;
+    private final String nomFichier;
 
     // CONSTRUCTEUR
     public Authentification(String nomFichier,Profil profilActif) {
         this.nomFichier = nomFichier;
-        Map<String,Profil> profils = new HashMap<String,Profil>();
+        this.f = new FichiersProfil(nomFichier);
+        this.profils = new HashMap<String,Profil>();
         this.profilActif = profilActif;
+        this.nbTentatives = 0;
     }
     // GETTER n°1
     public Profil getProfilActif() {
@@ -31,21 +34,83 @@ public class Authentification {
         return nbTentatives;
     }
     // GETTER n°3
-    public boolean estConnecte(){}
-    // METHODE n°1
-    public boolean connexion(String id, String password){}
-    // METHODE n°2
-    public void deconnexion(){}
-    // METHODE n°3
-    public boolean creerCompte(Usager user){}
+    public boolean estConnecte(){
+        return profilActif != null;
+    }
+    // METHODE n°1 : vérification de l'identifiant
+    public boolean checkId(String idPropose)
+    {
+        if(f.getCompte().containsKey(idPropose))
+        {
+            Profil p = f.getCompte().get(idPropose);
+            if (p != null)
+            {
+                this.profilActif = p;
+                return true;
+            }
+        }
+        else
+        {
+            return false;
+        }
+        return false;
+    }
+
+    // METHODE n°2 : Vérifier le mot de passe
+    public boolean checkMdp(String mdpPropose)
+    {
+        if(profilActif.getMdp().equals(mdpPropose))
+        {
+            profilActif.setEstConnecte(true);
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    // METHODE n°3 : connexion
+    // METHODE n°3 : Connexion
+    public boolean connexion(String id, String password)
+    {
+        if (limitesTentatives())
+        {
+            return false;
+        }
+
+        if (checkId(id) && checkMdp(password))
+        {
+            reinitialiserTentatives();
+            return true;
+        }
+        else
+        {
+            this.profilActif = null;
+            nbTentatives++;
+            return false;
+        }
+    }
     // METHODE n°4
-    private boolean verifierIdentifiants(String id, String password){}
+    public void deconnexion(){
+        this.profilActif = null;
+        reinitialiserTentatives();
+    }
     // METHODE n°5
-    public boolean limitesTentatives(){}
+    public Usager creerCompte(Usager user){
+        String id = UUID.randomUUID().toString(); // Chaque id est différent
+        Profil p = new Profil(id, user.getNom(), user.getPrenom(), user.getMdp());
+        f.sauvegarderProfil(p);
+        profils.put(id, p);
+        return user;
+    }
     // METHODE n°6
-    private void reinitialiserTentatives(){}
+    public boolean limitesTentatives(){
+        return nbTentatives >= MAX_TENTATIVES;
+    }
     // METHODE n°7
-    public void chargerProfils(){}
+    private void reinitialiserTentatives(){}
     // METHODE n°8
+    public void chargerProfils(){}
+    // METHODE n°9
     public void sauvegarderProfils(){}
 }
