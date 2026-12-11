@@ -17,11 +17,11 @@ public class Membre {
     private double vitesse;
     private boolean enfant;
     // CONSTRUCTEUR
-    public Membre(String idMembre, String nom, String niveau, String typeGlisse) {
-        this.idMembre = idMembre;
+    public Membre(String nom, String niveau, String typeGlisse,boolean enfant) {
         this.nom = nom;
         this.niveau = niveau;
         this.typeGlisse = typeGlisse;
+        this.enfant = enfant;
     }
     // GETTER n°1
     public String getIdMembre() {

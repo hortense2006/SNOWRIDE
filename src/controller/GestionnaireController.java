@@ -2,12 +2,8 @@ package controller;
 
 import exceptions.ExceptionPersonnalisable;
 import model.gestion.AnalyseFermeture;
-import model.map.Arc;
-import model.map.Infrastructure;
-import model.map.Plan;
-import model.map.SegmentPiste;
-import model.map.SegmentRemontee;
-import model.map.Sommet;
+import model.gestion.Modification;
+import model.map.*;
 import model.secteurs.SecteursModel;
 import model.utilisateurs.Authentification;
 import model.utilisateurs.Gestionnaire;
@@ -16,6 +12,7 @@ import view.GestionnaireView;
 import view.HistoriqueView;
 
 import java.io.IOException;
+import java.time.LocalDate;
 
 /**
  * Contrôleur du gestionnaire : ouverture et fermeture des pistes, remontées
@@ -42,8 +39,7 @@ public class GestionnaireController {
      * @param view vue du gestionnaire
      * @param historiqueView vue de l'historique
      */
-    public GestionnaireController(Plan plan, AnalyseFermeture analyse, SecteursModel secteursModel,
-                                  Authentification auth, GestionnaireView view, HistoriqueView historiqueView) {
+    public GestionnaireController(Plan plan, AnalyseFermeture analyse, SecteursModel secteursModel, Authentification auth, GestionnaireView view, HistoriqueView historiqueView) {
         this.plan = plan;
         this.analyse = analyse;
         this.secteursModel = secteursModel;
@@ -142,8 +138,9 @@ public class GestionnaireController {
         }
         try {
             plan.modifierEtatInfrastructure(id, ouvrir);
-            // TODO : créer une Modification (date, auteur, élément, raison) et l'ajouter
-            // au gestionnaire connecté quand la classe Modification aura son constructeur
+            // Création et ajout de la modification
+            Modification modif = new Modification(LocalDate.now(),auth.getProfilActif().getIdProfil(),id,raison);
+            ((Gestionnaire) auth.getProfilActif()).ajouterModification(modif);
             view.afficherMessage("Modification enregistrée : " + action + " (" + raison + ").");
         } catch (ExceptionPersonnalisable e) {
             view.afficherErreur(e.getMessage());

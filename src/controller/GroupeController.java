@@ -88,11 +88,11 @@ public class GroupeController {
     public void ajouterMembre(Usager usager) {
         Groupe g = choisirGroupe(usager);
         if (g == null) return;
-        // TODO : créer le Membre (nom, niveau, type de glisse, enfant) quand
-        Membre m = new Membre(UUID.randomUUID().toString(), view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse());
-        // la classe Membre aura un constructeur, puis appeler g.ajouterMembre(membre)
+        // Création du membre
+        Membre m = new Membre(view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse(),view.saisirEstEnfant());
+        // On ajoutes le groupe au membre
         g.ajouterMembre(m);
-        view.afficherMessage("Ajout de membre : fonctionnalité pas encore disponible.");
+        view.afficherMessage("Le membre a été ajouté.");
     }
 
     // METHODE n°4
