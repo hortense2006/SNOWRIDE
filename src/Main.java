@@ -58,8 +58,7 @@ public class Main {
         ItineraireController itineraireC = new ItineraireController(plan, auth, itineraireV);
         UsagerController usagerC = new UsagerController(auth, usagerV);
         GroupeController groupeC = new GroupeController(auth, itineraireC, groupeV);
-        GestionnaireController gestionnaireC = new GestionnaireController(
-                plan, analyse, secteursM, auth, gestionnaireV, historiqueV);
+        GestionnaireController gestionnaireC = new GestionnaireController(plan, analyse, secteursM, auth, gestionnaireV, historiqueV);
 
         accueilV.afficherBienvenue();
         while (!exitAll)  //permet de faire tourner l'application sans fin tant que exitAll n'a pas été choisi

@@ -13,12 +13,14 @@ public class Groupe {
     private String idGroupe;
     private String nomGroupe;
     private List<Membre> membres;
+    private String niveauMinimal;
 
     // CONSTRUCTEUR
     public Groupe(String idGroupe, String nomGroupe) {
         this.idGroupe = idGroupe;
         this.nomGroupe = nomGroupe;
         this.membres = new ArrayList<Membre>();
+        this.niveauMinimal = null;
     }
 
     // GETTER n°1
@@ -43,12 +45,11 @@ public class Groupe {
 
     //GETTER n°5
     public String getNiveauMinimal() {
-        return niveauMinimal;
+        return calculerNiveauMinimal();
     }
 
     // GETTER n°6
-    public double getVitesseMinimale() {
-    }
+    public double getVitesseMinimale() {}
 
     // SETTER n°1
     public void setNomGroupe(String nomGroupe) {
@@ -65,4 +66,18 @@ public class Groupe {
     }
     // METHODE n°3
     public boolean contientEnfant(){}
+    // METHODE n°4
+    public String calculerNiveauMinimal()
+    {
+        List<String> niveaux = List.of("VERTE", "BLEUE", "ROUGE", "NOIRE");
+        niveauMinimal = null;
+        for (Membre m : membres)
+        {
+            if (niveauMinimal == null || niveaux.indexOf(m.getNiveau()) < niveaux.indexOf(niveauMinimal))
+            {
+                niveauMinimal = m.getNiveau();
+            }
+        }
+        return niveauMinimal;
+    }
 }

@@ -13,4 +13,12 @@ public class Membre {
     private String typeGlisse;
     private double vitesse;
     private boolean enfant;
+    // GETTER n°1
+    public String getIdMembre() {
+        return idMembre;
+    }
+    // GETTER n°2
+    public String getNiveau() {
+        return niveau;
+    }
 }
