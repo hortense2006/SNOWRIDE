@@ -1,5 +1,7 @@
 package model.utilisateurs;
 import model.gestion.Modification;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class Gestionnaire extends Profil {
@@ -10,6 +12,7 @@ public class Gestionnaire extends Profil {
     // CONSTRUCTEUR
     public Gestionnaire(String idProfil, String nom, String prenom, String password) {
         super(idProfil, nom, prenom, password);
+        this.modifications = new ArrayList<>();
     }
     // GETTER n°1
     public List<Modification> getModifications() {

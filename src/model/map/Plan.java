@@ -46,10 +46,10 @@ public class Plan {
 
     // METHODE n°2 : Permet de lire un plan et de le charger dans les elements necessaires
     public void chargerPlan(String nomFichier) throws IOException {
-        if(nomFichier.equals("sommets.txt")){
+        if(nomFichier.equals(NOM_FICHIER_SOMMETS)){
             this.planAussois = Sommet.chargerSommets(nomFichier);
         }
-        else if(nomFichier.equals("arcs.txt")){
+        else if(nomFichier.equals(NOM_FICHIER_ARCS)){
             this.arcs = Arc.chargerArcs(nomFichier,planAussois);
         }
     }
