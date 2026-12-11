@@ -1,6 +1,7 @@
 package controller;
 
 import model.groupes.Groupe;
+import model.groupes.Membre;
 import model.utilisateurs.Authentification;
 import model.utilisateurs.Profil;
 import model.utilisateurs.Usager;
@@ -88,7 +89,9 @@ public class GroupeController {
         Groupe g = choisirGroupe(usager);
         if (g == null) return;
         // TODO : créer le Membre (nom, niveau, type de glisse, enfant) quand
+        Membre m = new Membre(UUID.randomUUID().toString(), view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse());
         // la classe Membre aura un constructeur, puis appeler g.ajouterMembre(membre)
+        g.ajouterMembre(m);
         view.afficherMessage("Ajout de membre : fonctionnalité pas encore disponible.");
     }
 

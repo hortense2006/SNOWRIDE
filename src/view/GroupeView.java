@@ -111,4 +111,12 @@ public class GroupeView extends ConsoleView {
             afficherMessage("Point de rendez-vous proposé : " + point.getNom() + " (" + point.getId() + ")");
         }
     }
+    // METHODE n°10
+    public String saisirNiveau(){
+        return lireTexte("Niveau du membre :");
+    }
+    // METHODE n°11
+    public String saisirTypeGlisse(){
+        return lireTexte("Type de glisse du membre:");
+    }
 }
