@@ -41,7 +41,7 @@ public class Main {
         SecteursModel secteursM = new SecteursModel(fs, plan);
         // INITIALISATION DES PROFILS
         Authentification auth = new Authentification(NOM_FICHIER_USERS, null);
-        AnalyseFermeture analyse = new AnalyseFermeture();
+        AnalyseFermeture analyse = new AnalyseFermeture(plan,secteursM);
 
         // INITIALISATION DES VIEWS (un seul Scanner partagé)
         AccueilView accueilV = new AccueilView(sc);

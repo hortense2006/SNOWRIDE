@@ -96,10 +96,7 @@ public class GestionnaireController {
     /** Cas d'utilisation « Consulter les secteurs ». */
     public void consulterSecteurs() {
         try {
-            if (secteursModel.getSecteurs().isEmpty()) {
-                secteursModel.chargerSecteurs();
-            }
-            secteursModel.construireAdjacence();
+            secteursModel.welshPowell();
             view.afficherSecteurs(secteursModel.getSecteurs(), secteursModel.getAdjacence());
         } catch (IOException e) {
             view.afficherErreur("Impossible de lire le fichier des secteurs : " + e.getMessage());
@@ -151,8 +148,7 @@ public class GestionnaireController {
     private void afficherAnalyse(String id) {
         try {
             analyse.analyserFermeture(id);
-            view.afficherAnalyse(analyse.getSommetInaccessibles(), analyse.getImpasse(),
-                    analyse.getSecteursInaccessibles());
+            view.afficherAnalyse(analyse.getSommetInaccessibles(), analyse.getImpasse(), analyse.getSecteursInaccessibles());
         } catch (ExceptionPersonnalisable e) {
             view.afficherErreur(e.getMessage());
         }
