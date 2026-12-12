@@ -64,10 +64,10 @@ public class AuthentificationController {
         // Blindage de l'identifiant
         while (!auth.limitesTentatives())
         {
-            String id = view.afficherId();
+            String prenom = view.saisirPrenom();
             String password = view.afficherMdp();
 
-            if (auth.connexion(id, password))
+            if (auth.connexion(prenom, password))
             {
                 view.afficherMessage("Connexion réussie !");
                 return true;

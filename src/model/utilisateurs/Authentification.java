@@ -34,21 +34,17 @@ public class Authentification {
         return profilActif != null;
     }
     // METHODE n°1 : vérification de l'identifiant
-    public boolean checkId(String idPropose)
+    public boolean checkId(String PrenomPropose)
     {
-        if(f.getCompte().containsKey(idPropose))
+        for (Profil p : f.getCompte().values())
         {
-            Profil p = f.getCompte().get(idPropose);
-            if (p != null)
+            if (p.getPrenom().equalsIgnoreCase(PrenomPropose))
             {
                 this.profilActif = p;
                 return true;
             }
         }
-        else
-        {
-            return false;
-        }
+
         return false;
     }
 
