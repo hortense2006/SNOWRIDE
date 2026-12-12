@@ -36,40 +36,21 @@ public class FichiersProfil
                 String prenom = parts[1].trim();
                 String nom = parts[2].trim();
                 String mdp = parts[3].trim();
-
-                Profil p = new Profil(idProfil,prenom,nom,mdp);
-                compte.put(idProfil, p); // id comme clé, Profil comme valeur
-            }
-        }
-        catch (IOException e)
-        {
-            throw new ExceptionPersonnalisable("Erreur de lecture du fichier");
-        }
-
-        System.out.println("Profils chargés avec succès depuis " + nomFichier);
-    }
-
-    // METHODE n°2 : lecture après une première ouverture
-    public void chargerDepuisBuffer(BufferedReader br) throws IOException
-    {
-        try (br)
-        {
-            String ligne;
-            while ((ligne = br.readLine()) != null)
-            {
-                String[] parts = ligne.split(";");
-
-                if (parts.length != 7)
+                String type = parts[4].trim();
+                Profil p;
+                // VERIFICATION DU TYPE D'UTILISATEUR
+                if (type.equalsIgnoreCase("USAGER"))
                 {
-                    System.out.println("Ligne ignorée : format invalide");
+                    p = new Usager(idProfil, nom, prenom, mdp);
+                }
+                else if (type.equalsIgnoreCase("GESTIONNAIRE"))
+                {
+                    p = new Gestionnaire(idProfil, nom, prenom, mdp);
+                }
+                else
+                {
                     continue;
                 }
-                String idProfil = parts[0].trim();
-                String prenom = parts[1].trim();
-                String nom = parts[2].trim();
-                String mdp = parts[3].trim();
-
-                Profil p = new Profil(idProfil,prenom,nom,mdp);
                 compte.put(idProfil, p); // id comme clé, Profil comme valeur
             }
         }
@@ -81,12 +62,12 @@ public class FichiersProfil
         System.out.println("Profils chargés avec succès depuis " + nomFichier);
     }
 
-    // METHODE n°3 : Sauvegarde dans le fichier texte
+    // METHODE n°2 : Sauvegarde dans le fichier texte
     public void sauvegarderProfil(Profil p)
     {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomFichier, true)))
         {
-            String ligne = p.getIdProfil()+ ";"+ p.getPrenom() + ";" + p.getNom() + ";"+p.getMdp();
+            String ligne = p.getIdProfil()+ ";"+ p.getPrenom() + ";" + p.getNom() + ";"+p.getMdp()+";" + p.getType();
             bw.write(ligne);
             bw.newLine();
         }

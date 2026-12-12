@@ -10,8 +10,8 @@ public class Gestionnaire extends Profil {
     // ATTRIBUTS
     private List<Modification> modifications;
     // CONSTRUCTEUR
-    public Gestionnaire(String idProfil, String nom, String prenom, String password) {
-        super(idProfil, nom, prenom, password);
+    public Gestionnaire(String idProfil, String prenom, String nom, String password) {
+        super(idProfil, prenom, nom, password,"GESTIONNAIRE");
         this.modifications = new ArrayList<>();
     }
     // GETTER n°1

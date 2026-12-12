@@ -1,5 +1,7 @@
 package model.utilisateurs;
 import model.groupes.Groupe;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class Usager extends Profil {
@@ -12,8 +14,10 @@ public class Usager extends Profil {
     private List<Groupe> groupe;
 
     //CONSTRUCTEUR
-    public Usager(String idProfil, String nom, String prenom, String password) {
-        super(idProfil, nom, prenom, password);
+    public Usager(String idProfil, String prenom, String nom, String password) {
+        super(idProfil, prenom, nom, password,"USAGER");
+        this.preferencePiste = new ArrayList<>();
+        this.groupe = new ArrayList<>();
     }
     // GETTER n°1
     public String getNiveau() {

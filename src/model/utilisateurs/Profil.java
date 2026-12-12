@@ -11,13 +11,15 @@ public class Profil {
     private String prenom;
     private String password;
     private boolean estConnecte;
+    private String type;
 
     // CONSTRUCTEUR
-    public Profil(String idProfil, String prenom, String nom, String password){
+    public Profil(String idProfil, String prenom, String nom, String password,String type){
         this.idProfil = idProfil;
         this.nom = nom;
         this.prenom = prenom;
         this.password = password;
+        this.type=type;
     }
     // GETTER n°1
     public String getIdProfil() {
@@ -33,6 +35,8 @@ public class Profil {
     }
     // GETTER n°4
     public String getMdp() {return password;}
+    // GETTER n°5
+    public String getType() {return type;}
     // SETTER n°1
     public void setPassword(String password) {
         this.password = password;
