@@ -21,7 +21,8 @@ public class Authentification {
     public Authentification(String nomFichier,Profil profilActif) {
         this.nomFichier = nomFichier;
         this.f = new FichiersProfil(nomFichier);
-        this.profils = new HashMap<String,Profil>();
+        this.f.chargerDepuisFichier();
+        this.profils = f.getCompte();
         this.profilActif = profilActif;
         this.nbTentatives = 0;
     }

@@ -13,7 +13,7 @@ public class Profil {
     private boolean estConnecte;
 
     // CONSTRUCTEUR
-    public Profil(String idProfil, String nom, String prenom, String password){
+    public Profil(String idProfil, String prenom, String nom, String password){
         this.idProfil = idProfil;
         this.nom = nom;
         this.prenom = prenom;

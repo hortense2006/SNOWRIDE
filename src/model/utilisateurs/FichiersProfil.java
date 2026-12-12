@@ -33,11 +33,11 @@ public class FichiersProfil
             {
                 String[] parts = ligne.split(";");
                 String idProfil = parts[0].trim();
-                String nom = parts[1].trim();
-                String prenom = parts[2].trim();
+                String prenom = parts[1].trim();
+                String nom = parts[2].trim();
                 String mdp = parts[3].trim();
 
-                Profil p = new Profil(idProfil,nom,prenom,mdp);
+                Profil p = new Profil(idProfil,prenom,nom,mdp);
                 compte.put(idProfil, p); // id comme clé, Profil comme valeur
             }
         }
