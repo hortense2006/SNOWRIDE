@@ -49,13 +49,14 @@ public class Groupe {
     }
 
     // GETTER n°6
-    public double getVitesseMinimale() {}
+    public double getVitesseMinimale() {
+        return calculerVitesseMinimale();
+    }
 
     // SETTER n°1
     public void setNomGroupe(String nomGroupe) {
         this.nomGroupe = nomGroupe;
     }
-
     // METHODE n°1
     public void ajouterMembre(Membre membre) {
         membres.add(membre);
@@ -80,4 +81,6 @@ public class Groupe {
         }
         return niveauMinimal;
     }
+    // METHODE n°5
+    public double calculerVitesseMinimale(){}
 }
