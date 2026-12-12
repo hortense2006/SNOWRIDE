@@ -99,11 +99,11 @@ public class Authentification {
 
         if (user instanceof Usager)
         {
-            p = new Usager(id, user.getNom(), user.getPrenom(), user.getMdp());
+            p = new Usager(id, user.getPrenom(), user.getNom(), user.getMdp());
         }
         else if (user instanceof Gestionnaire)
         {
-            p = new Gestionnaire(id, user.getNom(), user.getPrenom(), user.getMdp());
+            p = new Gestionnaire(id, user.getPrenom(), user.getNom(), user.getMdp());
         }
         else
         {

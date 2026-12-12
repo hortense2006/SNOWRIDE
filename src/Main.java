@@ -77,6 +77,12 @@ public class Main {
                             case 1 : // Connexion
                             {
                                 deconnexion = !authC.connexion();
+                                if (!deconnexion && !(auth.getProfilActif() instanceof Usager))
+                                {
+                                    System.out.println("Ce compte n'est pas un compte usager.");
+                                    authC.deconnexion();
+                                    deconnexion = true;
+                                }
 
                                 while (!deconnexion)
                                 {
@@ -118,6 +124,12 @@ public class Main {
                 case 2: // GESTIONNAIRE
                 {
                     exit = !authC.connexion(); // retour à l'accueil si la connexion échoue
+                    if (!exit && !(auth.getProfilActif() instanceof Gestionnaire))
+                    {
+                        System.out.println("Ce compte n'est pas un compte gestionnaire.");
+                        authC.deconnexion();
+                        exit = true;
+                    }
                     while (!exit)
                     { //permet de faire tourner l'application gestionnaire tant qu'on ne s'est pas déconnecté
                         choix = accueilV.afficherMenuGestionnaire();

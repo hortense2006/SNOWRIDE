@@ -41,11 +41,11 @@ public class FichiersProfil
                 // VERIFICATION DU TYPE D'UTILISATEUR
                 if (type.equalsIgnoreCase("USAGER"))
                 {
-                    p = new Usager(idProfil, nom, prenom, mdp);
+                    p = new Usager(idProfil, prenom, nom, mdp);
                 }
                 else if (type.equalsIgnoreCase("GESTIONNAIRE"))
                 {
-                    p = new Gestionnaire(idProfil, nom, prenom, mdp);
+                    p = new Gestionnaire(idProfil, prenom, nom, mdp);
                 }
                 else
                 {
