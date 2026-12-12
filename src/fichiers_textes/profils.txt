@@ -1,1 +1,2 @@
 ac83de5f-6583-4168-96ce-bbab6c7533bd;Hortense;GALTIER;connexion1;USAGER
+7f42c8a1-9e36-4b75-a2d8-6c91e0f53b47; Hortense; GALTIER, connexion2; GESTIONNAIRE
