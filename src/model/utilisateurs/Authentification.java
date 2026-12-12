@@ -92,12 +92,28 @@ public class Authentification {
         reinitialiserTentatives();
     }
     // METHODE n°5
-    public Usager creerCompte(Usager user){
-        String id = UUID.randomUUID().toString(); // Chaque id est différent
-        Profil p = new Profil(id, user.getNom(), user.getPrenom(), user.getMdp());
+    public Profil creerCompte(Profil user)
+    {
+        String id = UUID.randomUUID().toString();
+        Profil p;
+
+        if (user instanceof Usager)
+        {
+            p = new Usager(id, user.getNom(), user.getPrenom(), user.getMdp());
+        }
+        else if (user instanceof Gestionnaire)
+        {
+            p = new Gestionnaire(id, user.getNom(), user.getPrenom(), user.getMdp());
+        }
+        else
+        {
+            throw new IllegalArgumentException("Type de profil inconnu");
+        }
+
         f.sauvegarderProfil(p);
         profils.put(id, p);
-        return user;
+
+        return p;
     }
     // METHODE n°6
     public boolean limitesTentatives(){
