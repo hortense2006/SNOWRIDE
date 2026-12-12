@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Cette classe représente un membre d'un groupe.
- * Contient ses caractéristiques individuelles, son niveau
- * de glisse et ses éventuelles restrictions.
+ * Cette classe représente un groupe d'usagers du domaine skiable.
+ * Gère ses membres et détermine les contraintes communes
+ * pour la recherche d'itinéraires et de parcours :
+ * l'itinéraire d'un groupe se calcule sur son membre le moins avancé.
  */
 public class Groupe {
     // ATTRIBUTS
@@ -57,23 +58,43 @@ public class Groupe {
     public void setNomGroupe(String nomGroupe) {
         this.nomGroupe = nomGroupe;
     }
-    // METHODE n°1
-    public void ajouterMembre(Membre membre) {
+    // METHODE n°1 : ajoute un membre. Renvoie false (et n'ajoute rien) si un membre
+    // du même nom est déjà dans le groupe, pour éviter les doublons.
+    public boolean ajouterMembre(Membre membre) {
+        if (membre == null) {
+            return false;
+        }
+        for (Membre m : membres) {
+            if (m.getNom() != null && m.getNom().equalsIgnoreCase(membre.getNom())) {
+                return false;
+            }
+        }
         membres.add(membre);
+        return true;
     }
     // METHODE n°2
     public void supprimerMembre(Membre membre) {
         membres.remove(membre);
     }
-    // METHODE n°3
-    public boolean contientEnfant(){}
-    // METHODE n°4
+    // METHODE n°3 : vrai si au moins un membre est un enfant (contraintes en plus possibles)
+    public boolean contientEnfant() {
+        for (Membre m : membres) {
+            if (m.isEnfant()) {
+                return true;
+            }
+        }
+        return false;
+    }
+    // METHODE n°4 : niveau du membre le moins avancé (null si aucun membre n'a de niveau connu)
     public String calculerNiveauMinimal()
     {
-        List<String> niveaux = List.of("VERTE", "BLEUE", "ROUGE", "NOIRE");
+        List<String> niveaux = Membre.NIVEAUX;
         niveauMinimal = null;
         for (Membre m : membres)
         {
+            if (!niveaux.contains(m.getNiveau())) {
+                continue; // niveau non renseigné ou inconnu : on l'ignore
+            }
             if (niveauMinimal == null || niveaux.indexOf(m.getNiveau()) < niveaux.indexOf(niveauMinimal))
             {
                 niveauMinimal = m.getNiveau();
@@ -81,6 +102,18 @@ public class Groupe {
         }
         return niveauMinimal;
     }
-    // METHODE n°5
-    public double calculerVitesseMinimale(){}
+    // METHODE n°5 : vitesse du membre le plus lent, parmi ceux dont la vitesse est renseignée
+    // (0 si aucune vitesse n'est renseignée)
+    public double calculerVitesseMinimale() {
+        double vitesseMin = 0;
+        for (Membre m : membres) {
+            if (m.getVitesse() <= 0) {
+                continue;
+            }
+            if (vitesseMin == 0 || m.getVitesse() < vitesseMin) {
+                vitesseMin = m.getVitesse();
+            }
+        }
+        return vitesseMin;
+    }
 }
