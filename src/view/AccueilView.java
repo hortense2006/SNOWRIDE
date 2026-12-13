@@ -43,7 +43,8 @@ public class AccueilView extends ConsoleView {
         return afficherMenu("Espace usager", new String[]{"Me connecter",
                 "M'inscrire",
                 "Continuer sans compte",
-                "Changer de type d'utilisateur"});
+                "Changer de type d'utilisateur",
+                "Quitter SnowRide"});
     }
 
     // METHODE n°4
@@ -60,7 +61,8 @@ public class AccueilView extends ConsoleView {
                 "Rechercher un point de rendez-vous",
                 "Gérer mes forfaits",
                 "Gérer mon profil",
-                "Me déconnecter"});
+                "Me déconnecter",
+                "Quitter SnowRide"});
     }
 
     // METHODE n°5
@@ -77,7 +79,8 @@ public class AccueilView extends ConsoleView {
                 "Consulter les secteurs",
                 "Consulter l'historique des modifications",
                 "Charger un autre domaine skiable",
-                "Me déconnecter"});
+                "Me déconnecter",
+                "Quitter SnowRide"});
     }
 
     // METHODE n°6
@@ -93,6 +96,7 @@ public class AccueilView extends ConsoleView {
                 "Rechercher un parcours",
                 "Rechercher une infrastructure",
                 "Les forfaits et leurs prix",
-                "Retour"});
+                "Retour",
+                "Quitter SnowRide"});
     }
 }

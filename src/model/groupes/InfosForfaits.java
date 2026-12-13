@@ -51,7 +51,7 @@ public class InfosForfaits {
         return infos;
     }
 
-    // lecture du fichier en utf 8 pour garder les accents et le symbole euro
+    // lecture du fichier en utf 8 pour garder les accents et le caractères spéciaux
     public void charger(String nomFichier) {
         infos.clear();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(nomFichier), StandardCharsets.UTF_8))) {
