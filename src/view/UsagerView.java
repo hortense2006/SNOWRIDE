@@ -80,7 +80,23 @@ public class UsagerView extends ConsoleView {
      * @return mot de passe saisi
      */
     public String saisirNouveauMdp() {
-        return lireTexte("Nouveau mot de passe :");
+        while (true) {
+            String mdp = lireMotDePasse("Nouveau mot de passe (6 caractères min, lettres et chiffres) :");
+            String refus = model.utilisateurs.MotDePasse.verifierRegles(mdp);
+            if (refus != null) {
+                afficherErreur(refus + ".");
+                continue;
+            }
+            if (mdp.equals(lireMotDePasse("Confirmez le nouveau mot de passe :"))) {
+                return mdp;
+            }
+            afficherErreur("Les deux mots de passe ne correspondent pas.");
+        }
+    }
+
+    // mot de passe actuel, demandé avant tout changement
+    public String saisirAncienMdp() {
+        return lireMotDePasse("Mot de passe actuel :");
     }
 
     // Outil d'affichage

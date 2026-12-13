@@ -27,3 +27,5 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+src/fichiers_textes/arcs_etat.txt
+src/fichiers_textes/historique.txt

@@ -4,6 +4,10 @@ import controller.*;
 import view.*;
 import model.utilisateurs.*;
 import model.gestion.AnalyseFermeture;
+import model.gestion.FichiersHistorique;
+import model.groupes.FichiersGroupes;
+import exceptions.ExceptionPersonnalisable;
+import exceptions.RetourException;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -26,9 +30,26 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         // INITIALISATION DU PLAN
         Plan plan = new Plan();
+        // vérification des fichiers avant le chargement
+        ValidateurDomaine validateur = new ValidateurDomaine();
+        try {
+            validateur.validerDomaine(NOM_FICHIER_SOMMETS, NOM_FICHIER_ARCS, NOM_FICHIER_SECTEURS);
+        }
+        catch (ExceptionPersonnalisable e) {
+            System.err.println("Domaine non chargé, " + e.getMessage());
+            sc.close();
+            return;
+        }
+        for (String avertissement : validateur.getAvertissements()) {
+            System.out.println("Avertissement : " + avertissement);
+        }
         try {
             plan.chargerPlan(NOM_FICHIER_SOMMETS);
             plan.chargerPlan(NOM_FICHIER_ARCS);
+            plan.calculerDurees();                 // durée de chaque arc à partir de sa longueur
+            if (SauvegardeDomaine.charger(plan)) { // état ouvert ou fermé sauvegardé la dernière fois
+                System.out.println("Dernier état du domaine rechargé.");
+            }
             System.out.println("Le plan du domaine d'Aussois est chargé.");
         }
         catch (IOException e) {
@@ -42,6 +63,11 @@ public class Main {
         // INITIALISATION DES PROFILS
         Authentification auth = new Authentification(NOM_FICHIER_USERS, null);
         AnalyseFermeture analyse = new AnalyseFermeture(plan,secteursM);
+        // préférences, groupes et historique enregistrés
+        FichiersPreferences.charger(auth.getProfils());
+        FichiersGroupes fichiersGroupes = new FichiersGroupes(NOM_FICHIER_GROUPES, NOM_FICHIER_MEMBRES);
+        fichiersGroupes.charger(auth.getProfils());
+        FichiersHistorique.charger(auth.getProfils());
 
         // INITIALISATION DES VIEWS (un seul Scanner partagé)
         AccueilView accueilV = new AccueilView(sc);
@@ -72,58 +98,103 @@ public class Main {
                     while (!exit)
                     {
                         choix = accueilV.afficherMenuConnexionUsager();
-                        switch (choix)
+                        try // le bouton retour ramène à ce menu
                         {
-                            case 1 : // Connexion
+                            switch (choix)
                             {
-                                deconnexion = !authC.connexion();
-                                if (!deconnexion && !(auth.getProfilActif() instanceof Usager))
+                                case 1 : // Connexion
                                 {
-                                    System.out.println("Ce compte n'est pas un compte usager.");
-                                    authC.deconnexion();
-                                    deconnexion = true;
-                                }
-
-                                while (!deconnexion)
-                                {
-                                    choix = accueilV.afficherMenuUsager();
-                                    switch (choix)
+                                    deconnexion = !authC.connexion();
+                                    if (!deconnexion && !(auth.getProfilActif() instanceof Usager))
                                     {
-                                        case 1: planV.afficherPlan(plan); break;                 // Consultation du domaine
-                                        case 2: itineraireC.rechercherItineraire(); break;       // Recherche d'itinéraire
-                                        case 3: itineraireC.rechercherParcours(); break;         // Recherche de parcours
-                                        case 4: itineraireC.rechercherInfrastructure(); break;   // Recherche d'infrastructure
-                                        case 5: groupeC.gererGroupes(); break;                   // Gestion des groupes
-                                        case 6: groupeC.rechercherPointRendezVous(); break;      // Point de rendez-vous
-                                        case 7: groupeC.gererForfaits(); break;                  // Gestion des forfaits
-                                        case 8: usagerC.modifierProfil(); break;                 // Gestion du profil
-                                        case 9: // Déconnexion
+                                        System.out.println("Ce compte n'est pas un compte usager.");
+                                        authC.deconnexion();
+                                        deconnexion = true;
+                                    }
+
+                                    while (!deconnexion)
+                                    {
+                                        choix = accueilV.afficherMenuUsager();
+                                        try // le bouton retour ramène à ce menu
                                         {
-                                            authC.deconnexion();
-                                            deconnexion = true;
-                                            break;
+                                            switch (choix)
+                                            {
+                                                case 1: planV.afficherPlan(plan); break;                 // Consultation du domaine
+                                                case 2: itineraireC.rechercherItineraire(); break;       // Recherche d'itinéraire
+                                                case 3: itineraireC.rechercherParcours(); break;         // Recherche de parcours
+                                                case 4: itineraireC.rechercherInfrastructure(); break;   // Recherche d'infrastructure
+                                                case 5: groupeC.gererGroupes(); break;                   // Gestion des groupes
+                                                case 6: groupeC.rechercherPointRendezVous(); break;      // Point de rendez-vous
+                                                case 7: groupeC.gererForfaits(); break;                  // Gestion des forfaits
+                                                case 8: usagerC.modifierProfil(); break;                 // Gestion du profil
+                                                case 9: // Déconnexion
+                                                {
+                                                    fichiersGroupes.sauvegarder(auth.getProfils().values()); // groupes gardés pour la prochaine fois
+                                                    authC.deconnexion();
+                                                    deconnexion = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        catch (RetourException e)
+                                        {
+                                            System.out.println("Retour au menu.");
                                         }
                                     }
+                                    break;
                                 }
-                                break;
+                                case 2 : // Inscription
+                                {
+                                    authC.inscription();
+                                    break;
+                                }
+                                case 3 : // Sans compte : consultation et recherches seulement
+                                {
+                                    boolean finInvite = false;
+                                    while (!finInvite)
+                                    {
+                                        try
+                                        {
+                                            switch (accueilV.afficherMenuInvite())
+                                            {
+                                                case 1: planV.afficherPlan(plan); break;
+                                                case 2: itineraireC.rechercherItineraire(); break;
+                                                case 3: itineraireC.rechercherParcours(); break;
+                                                case 4: itineraireC.rechercherInfrastructure(); break;
+                                                default: finInvite = true; break;
+                                            }
+                                        }
+                                        catch (RetourException e)
+                                        {
+                                            System.out.println("Retour au menu.");
+                                        }
+                                    }
+                                    break;
+                                }
+                                case 4 :// Changement d'utilisateur
+                                {
+                                    exit = true;
+                                    break;
+                                }
                             }
-                            case 2 : // Inscription
-                            {
-                                authC.inscription();
-                                break;
-                            }
-                            case 3 :// Changement d'utilisateur
-                            {
-                                exit = true;
-                                break;
-                            }
+                        }
+                        catch (RetourException e)
+                        {
+                            System.out.println("Retour au menu.");
                         }
                     }
                     break;
                 }
                 case 2: // GESTIONNAIRE
                 {
-                    exit = !authC.connexion(); // retour à l'accueil si la connexion échoue
+                    try
+                    {
+                        exit = !authC.connexion(); // retour à l'accueil si la connexion échoue
+                    }
+                    catch (RetourException e)
+                    {
+                        exit = true; // retour pendant la connexion
+                    }
                     if (!exit && !(auth.getProfilActif() instanceof Gestionnaire))
                     {
                         System.out.println("Ce compte n'est pas un compte gestionnaire.");
@@ -133,21 +204,29 @@ public class Main {
                     while (!exit)
                     { //permet de faire tourner l'application gestionnaire tant qu'on ne s'est pas déconnecté
                         choix = accueilV.afficherMenuGestionnaire();
-                        switch (choix)
+                        try // le bouton retour ramène à ce menu
                         {
-                            case 1: planV.afficherPlan(plan); break;
-                            case 2: gestionnaireC.modifierEtatPiste(); break;
-                            case 3: gestionnaireC.modifierEtatRemontee(); break;
-                            case 4: gestionnaireC.modifierEtatInfrastructure(); break;
-                            case 5: gestionnaireC.analyserFermeture(); break;
-                            case 6: gestionnaireC.consulterSecteurs(); break;
-                            case 7: gestionnaireC.consulterHistorique(); break;
-                            case 8:
+                            switch (choix)
                             {
-                                authC.deconnexion();
-                                exit = true;
-                                break;
+                                case 1: planV.afficherPlan(plan); break;
+                                case 2: gestionnaireC.modifierEtatPiste(); break;
+                                case 3: gestionnaireC.modifierEtatRemontee(); break;
+                                case 4: gestionnaireC.modifierEtatInfrastructure(); break;
+                                case 5: gestionnaireC.analyserFermeture(); break;
+                                case 6: gestionnaireC.consulterSecteurs(); break;
+                                case 7: gestionnaireC.consulterHistorique(); break;
+                                case 8: gestionnaireC.chargerDomaine(); break; // autre domaine skiable
+                                case 9:
+                                {
+                                    authC.deconnexion();
+                                    exit = true;
+                                    break;
+                                }
                             }
+                        }
+                        catch (RetourException e)
+                        {
+                            System.out.println("Retour au menu.");
                         }
                     }
                     break;
@@ -155,6 +234,7 @@ public class Main {
                 case 3: // sortie du programme
                 {
                     exitAll = true;
+                    fichiersGroupes.sauvegarder(auth.getProfils().values());
                     accueilV.afficherAuRevoir();
                     break;
                 }

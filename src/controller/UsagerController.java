@@ -38,28 +38,42 @@ public class UsagerController {
         }
         boolean retour = false;
         while (!retour) {
-            switch (view.afficherMenuProfil()) {
-                case 1:
-                    view.afficherProfil(usager);
-                    break;
-                case 2:
-                    usager.setNiveau(view.saisirNiveau());
-                    view.afficherMessage("Niveau mis à jour.");
-                    break;
-                case 3:
-                    usager.setTypeGlisse(view.saisirTypeGlisse());
-                    view.afficherMessage("Type de glisse mis à jour.");
-                    break;
-                case 4:
-                    usager.setPassword(view.saisirNouveauMdp());
-                    view.afficherMessage("Mot de passe mis à jour.");
-                    break;
-                default:
-                    retour = true;
-                    break;
+            try { // le bouton retour ramène à ce menu
+                switch (view.afficherMenuProfil()) {
+                    case 1:
+                        view.afficherProfil(usager);
+                        break;
+                    case 2:
+                        usager.setNiveau(view.saisirNiveau());
+                        view.afficherMessage("Niveau mis à jour.");
+                        break;
+                    case 3:
+                        usager.setTypeGlisse(view.saisirTypeGlisse());
+                        view.afficherMessage("Type de glisse mis à jour.");
+                        break;
+                    case 4:
+                        // on vérifie l'ancien mot de passe avant de le changer
+                        if (!model.utilisateurs.MotDePasse.verifier(view.saisirAncienMdp(), usager.getMdp())) {
+                            view.afficherErreur("Mot de passe actuel incorrect.");
+                            break;
+                        }
+                        usager.setPassword(model.utilisateurs.MotDePasse.hacher(view.saisirNouveauMdp()));
+                        view.afficherMessage("Mot de passe mis à jour.");
+                        break;
+                    default:
+                        retour = true;
+                        break;
+                }
+            } catch (exceptions.RetourException e) {
+                view.afficherMessage("Retour au menu.");
             }
         }
-        // TODO : sauvegarder les changements dans profils.txt quand le modèle le permettra
+        // enregistre les changements dans profils.txt et preferences.txt
+        try {
+            auth.sauvegarderProfils();
+        } catch (exceptions.ExceptionPersonnalisable e) {
+            view.afficherErreur(e.getMessage());
+        }
     }
 
     // METHODE n°2

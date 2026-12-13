@@ -1,7 +1,9 @@
 package model.itineraire;
 
 import exceptions.ExceptionPersonnalisable;
+import model.groupes.Membre;
 import model.map.Arc;
+import model.map.SegmentPiste;
 import model.map.Infrastructure;
 import model.map.Plan;
 import model.map.Sommet;
@@ -16,6 +18,7 @@ public class Itineraire {
     private Sommet depart;
     private Sommet arrivee;
     private List<Arc> chemin;
+    private boolean ignorerFermetures = false; // sert seulement à expliquer pourquoi aucun chemin n'existe
     // CONSTRUCTEUR n°1
     public Itineraire(Plan plan,Sommet depart,String niveau, String typeGlisse){
         this.niveau = niveau;
@@ -138,7 +141,36 @@ public class Itineraire {
     }
     // METHODE n°4
     private boolean verifierContraintes( Arc arc){
-        return false;
+        // un arc fermé n'est jamais pris
+        if (arc == null || (!arc.isEtat() && !ignorerFermetures)) {
+            return false;
+        }
+        // les remontées ouvertes sont accessibles à tous
+        if (!(arc instanceof SegmentPiste)) {
+            return true;
+        }
+        SegmentPiste piste = (SegmentPiste) arc;
+        // la piste ne doit pas être plus difficile que le niveau
+        if (niveau != null) {
+            int indexNiveau = Membre.NIVEAUX.indexOf(niveau.trim().toUpperCase());
+            String difficulte = piste.getDifficulte();
+            int indexPiste = difficulte == null ? -1 : Membre.NIVEAUX.indexOf(difficulte.trim().toUpperCase());
+            if (indexNiveau != -1 && indexPiste != -1 && indexPiste > indexNiveau) {
+                return false;
+            }
+        }
+        // si la piste indique son type de glisse, il doit correspondre
+        String glissePiste = piste.getTypeGlisse();
+        if (typeGlisse != null && glissePiste != null && !glissePiste.isBlank()
+                && !glissePiste.equalsIgnoreCase("INCONNU")
+                && !glissePiste.toUpperCase().contains(typeGlisse.trim().toUpperCase())) {
+            return false;
+        }
+        return true;
+    }
+    // accès aux contraintes pour les classes filles (parcours de glisse)
+    protected boolean arcAutorise(Arc arc) {
+        return verifierContraintes(arc);
     }
     // METHODE n°5
     public List<Arc> rechercherInfrastructure(String type) {
@@ -152,6 +184,9 @@ public class Itineraire {
 
                 Infrastructure infra = (Infrastructure) s;
 
+                if (!infra.isEtat()) {
+                    continue; // infrastructure fermée par le gestionnaire
+                }
                 if (infra.getType().equalsIgnoreCase(type)) {
                     Itineraire resultat = dijkstra(getDepart(), infra);
                     List<Arc> chemin = resultat.getChemin();
@@ -175,5 +210,10 @@ public class Itineraire {
             distance += a.getDistance();
         }
         return distance;
+    }
+
+    // setter : pour tester si un chemin existerait sans les fermetures
+    public void setIgnorerFermetures(boolean ignorer) {
+        this.ignorerFermetures = ignorer;
     }
 }

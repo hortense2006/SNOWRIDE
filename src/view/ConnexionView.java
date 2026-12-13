@@ -32,7 +32,7 @@ public class ConnexionView extends ConsoleView {
      * @return mot de passe saisi
      */
     public String afficherMdp() {
-        return lireTexte("Mot de passe :");
+        return lireMotDePasse("Mot de passe :");
     }
 
     // METHODE n°3
@@ -41,7 +41,7 @@ public class ConnexionView extends ConsoleView {
      * @return nom saisi
      */
     public String saisirNom() {
-        return lireTexte("Nom :");
+        return lireNomSansPointVirgule("Nom :");
     }
 
     // METHODE n°4
@@ -50,7 +50,7 @@ public class ConnexionView extends ConsoleView {
      * @return prénom saisi
      */
     public String saisirPrenom() {
-        return lireTexte("Prénom :");
+        return lireNomSansPointVirgule("Prénom :");
     }
 
     // METHODE n°5
@@ -61,8 +61,13 @@ public class ConnexionView extends ConsoleView {
      */
     public String saisirNouveauMdp() {
         while (true) {
-            String mdp = lireTexte("Choisissez un mot de passe :");
-            String confirmation = lireTexte("Confirmez le mot de passe :");
+            String mdp = lireMotDePasse("Choisissez un mot de passe (6 caractères min, lettres et chiffres) :");
+            String refus = model.utilisateurs.MotDePasse.verifierRegles(mdp);
+            if (refus != null) {
+                afficherErreur(refus + ".");
+                continue;
+            }
+            String confirmation = lireMotDePasse("Confirmez le mot de passe :");
             if (mdp.equals(confirmation)) {
                 return mdp;
             }
@@ -74,5 +79,16 @@ public class ConnexionView extends ConsoleView {
     /** Confirme la création du compte. */
     public void afficherCompteCree() {
         afficherMessage("Votre compte a bien été créé.");
+    }
+
+    // outil : le point virgule sépare les colonnes de profils.txt, on le refuse
+    private String lireNomSansPointVirgule(String question) {
+        while (true) {
+            String saisie = lireTexte(question);
+            if (!saisie.contains(";")) {
+                return saisie;
+            }
+            afficherErreur("Le caractère « ; » n'est pas autorisé.");
+        }
     }
 }

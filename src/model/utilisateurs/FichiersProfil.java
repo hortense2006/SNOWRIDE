@@ -65,8 +65,13 @@ public class FichiersProfil
     // METHODE n°2 : Sauvegarde dans le fichier texte
     public void sauvegarderProfil(Profil p)
     {
+        boolean retourLigne = finitSansRetourLigne(); // sinon le compte se colle à la ligne précédente
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomFichier, true)))
         {
+            if (retourLigne)
+            {
+                bw.newLine();
+            }
             String ligne = p.getIdProfil()+ ";"+ p.getPrenom() + ";" + p.getNom() + ";"+p.getMdp()+";" + p.getType();
             bw.write(ligne);
             bw.newLine();
@@ -74,6 +79,42 @@ public class FichiersProfil
         catch (IOException e)
         {
             throw new ExceptionPersonnalisable("Erreur d'écriture dans le fichier : " + e.getMessage());
+        }
+    }
+
+    // methode n°3 : réécrit tout le fichier, sert après une modification de profil
+    public void reecrireFichier(java.util.Collection<Profil> profils)
+    {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(nomFichier, false)))
+        {
+            for (Profil p : profils)
+            {
+                bw.write(p.getIdProfil()+ ";"+ p.getPrenom() + ";" + p.getNom() + ";"+p.getMdp()+";" + p.getType());
+                bw.newLine();
+            }
+        }
+        catch (IOException e)
+        {
+            throw new ExceptionPersonnalisable("Erreur d'écriture dans le fichier : " + e.getMessage());
+        }
+    }
+
+    // outil : vrai si le fichier n'est pas vide et ne finit pas par un retour à la ligne
+    private boolean finitSansRetourLigne()
+    {
+        try (RandomAccessFile raf = new RandomAccessFile(nomFichier, "r"))
+        {
+            if (raf.length() == 0)
+            {
+                return false;
+            }
+            raf.seek(raf.length() - 1);
+            int dernier = raf.read();
+            return dernier != '\n' && dernier != '\r';
+        }
+        catch (IOException e)
+        {
+            return false; // fichier absent, il sera créé
         }
     }
 }
