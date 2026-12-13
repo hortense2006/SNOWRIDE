@@ -81,6 +81,7 @@ public class ValidateurDomaine {
     // à appeler après validerSommets
     public void validerArcs(String fichier) {
         idArcs.clear();
+        int sansDistance = 0;
         List<String[]> lignes = lire(fichier);
         for (String[] l : lignes) {
             int num = Integer.parseInt(l[0]);
@@ -107,7 +108,9 @@ public class ValidateurDomaine {
             if (!altitudes.containsKey(arrivee)) {
                 throw new FichierInvalideException(fichier, num, "sommet d'arrivée " + arrivee + " inexistant");
             }
-            if (!e[5].trim().isEmpty()) {
+            if (e[5].trim().isEmpty()) {
+                sansDistance++; // sans longueur, l'arc ne peut pas servir aux calculs de distance et de durée
+            } else {
                 double distance = lireNombre(e[5], fichier, num, "distance");
                 if (distance <= 0) {
                     throw new FichierInvalideException(fichier, num, "distance nulle ou négative");
@@ -127,6 +130,9 @@ public class ValidateurDomaine {
                     avertissements.add(fichier + ", ligne " + num + " : la piste " + id + " arrive plus haut qu'elle ne part");
                 }
             }
+        }
+        if (sansDistance > 0) {
+            avertissements.add(fichier + " : " + sansDistance + " arc(s) sans distance, les itinéraires qui les utilisent ne pourront pas être calculés");
         }
     }
 
