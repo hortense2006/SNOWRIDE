@@ -2,6 +2,7 @@ package controller;
 
 import exceptions.ExceptionPersonnalisable;
 import model.groupes.GestionForfaits;
+import model.groupes.InfosForfaits;
 import model.groupes.Groupe;
 import model.groupes.Membre;
 import model.groupes.PointRendezVous;
@@ -213,6 +214,7 @@ public class GroupeController {
                         if (g == null) break;
                         GestionForfaits forfaits = chargerForfaits();
                         java.util.LinkedHashMap<Membre, String> liste = forfaits.forfaitsDuGroupe(g);
+                        ajouterPrix(liste); // prix de la catégorie à côté de chaque membre
                         if (choixForfait == 2) {
                             // on garde seulement ceux qui paient
                             liste.keySet().removeIf(m -> !forfaits.besoinForfait(m));
@@ -224,6 +226,9 @@ public class GroupeController {
                         view.afficherForfaits(liste, forfaits.eligiblePassFamille(g));
                         break;
                     }
+                    case 3:
+                        afficherInfosForfaits();
+                        break;
                     default:
                         retour = true;
                         break;
@@ -290,6 +295,33 @@ public class GroupeController {
         if (view.lireOuiNon("Retirer " + m.getNom() + " du groupe « " + g.getNomGroupe() + " » ?")) {
             g.supprimerMembre(m);
             view.afficherMessage(m.getNom() + " a été retiré(e) du groupe.");
+        }
+    }
+
+    // methode n°9 : fiche des forfaits de la station, accessible même sans compte
+    public void afficherInfosForfaits() {
+        InfosForfaits infos = new InfosForfaits();
+        try {
+            infos.charger(InfosForfaits.NOM_FICHIER);
+            view.afficherInfosForfaits(infos.getInfos());
+        } catch (ExceptionPersonnalisable e) {
+            view.afficherErreur(e.getMessage());
+        }
+    }
+
+    // outil n°5 : ajoute le prix à la catégorie de chaque membre quand on le connaît
+    private void ajouterPrix(java.util.LinkedHashMap<Membre, String> liste) {
+        InfosForfaits infos = new InfosForfaits();
+        try {
+            infos.charger(InfosForfaits.NOM_FICHIER);
+        } catch (ExceptionPersonnalisable e) {
+            return; // sans fichier de prix on affiche seulement les catégories
+        }
+        for (java.util.Map.Entry<Membre, String> e : liste.entrySet()) {
+            String prix = infos.prixCourt(e.getValue());
+            if (prix != null) {
+                e.setValue(e.getValue() + " (" + prix + ")");
+            }
         }
     }
 }

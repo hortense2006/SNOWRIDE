@@ -92,6 +92,7 @@ public class AccueilView extends ConsoleView {
                 "Rechercher un itinéraire",
                 "Rechercher un parcours",
                 "Rechercher une infrastructure",
+                "Les forfaits et leurs prix",
                 "Retour"});
     }
 }

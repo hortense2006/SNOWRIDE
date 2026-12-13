@@ -44,6 +44,7 @@ public class GroupeView extends ConsoleView {
     public int afficherMenuForfaits() {
         return afficherMenu("Mes forfaits", new String[]{"Forfait de chaque membre d'un groupe",
                 "Qui doit acheter un forfait ?",
+                "Les forfaits de la station (âges, accès, prix)",
                 "Retour"});
     }
 
@@ -179,7 +180,6 @@ public class GroupeView extends ConsoleView {
             afficherMessage("Ce groupe peut bénéficier du Pass Famille+.");
         }
         afficherMessage("Remontées accessibles aux piétons : Grand Jeu et Armoise (forfait piéton).");
-        afficherMessage("Information seulement : l'application ne vend pas de forfaits.");
     }
 
     // choix d'un membre du groupe
@@ -213,5 +213,33 @@ public class GroupeView extends ConsoleView {
             return "de tous niveaux";
         }
         return PlanView.nomCouleur(niveau) + "s au maximum (niveau du membre le moins à l'aise)";
+    }
+
+    // fiche d'information sur tous les forfaits de la station
+    public void afficherInfosForfaits(java.util.List<model.groupes.InfosForfaits.Info> infos) {
+        afficherMessage("\n===== Les forfaits d'Aussois, hiver 2026-2027 =====");
+        String sectionCourante = "";
+        for (model.groupes.InfosForfaits.Info i : infos) {
+            if (!i.getSection().equals(sectionCourante)) {
+                sectionCourante = i.getSection();
+                afficherMessage("\n--- " + titreSection(sectionCourante) + " ---");
+            }
+            afficherMessage(" " + i.getNom());
+            afficherMessage("    pour qui : " + i.getPourQui());
+            afficherMessage("    accès    : " + i.getAcces());
+            afficherMessage("    prix     : " + i.getPrix().replace(" | ", ", "));
+        }
+        afficherMessage("\nTarifs en caisse, avec justificatif d'âge. Des réductions existent en achetant en ligne.");
+    }
+
+    // outil : titre lisible d'une section du fichier
+    private String titreSection(String section) {
+        switch (section.toUpperCase()) {
+            case "ALPIN": return "Forfaits ski alpin";
+            case "GRATUIT": return "Forfaits gratuits";
+            case "PIETON": return "Piétons et raquettes";
+            case "FAMILLE": return "Offre famille";
+            default: return "Autres offres";
+        }
     }
 }

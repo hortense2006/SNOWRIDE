@@ -161,6 +161,7 @@ public class Main {
                                                 case 2: itineraireC.rechercherItineraire(); break;
                                                 case 3: itineraireC.rechercherParcours(); break;
                                                 case 4: itineraireC.rechercherInfrastructure(); break;
+                                                case 5: groupeC.afficherInfosForfaits(); break;
                                                 default: finInvite = true; break;
                                             }
                                         }

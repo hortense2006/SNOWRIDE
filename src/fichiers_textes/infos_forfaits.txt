@@ -1,0 +1,16 @@
+# section;nom;pour qui;ce que donne le forfait;prix
+# tarifs officiels Aussois hiver 2026-2027 (aussois.com, page les forfaits de ski), prix en caisse, réductions possibles en ligne
+# les catégories Enfant, Adulte et Senior doivent garder le même nom que dans forfaits.txt
+ALPIN;Enfant;né(e) entre 2015 et 2021;tout le domaine alpin d'Aussois;4 h 31,00 € | 1 jour 35,00 € | 2 jours 69,50 € | 3 jours 104,00 € | 4 jours 138,50 € | 5 jours 159,50 € | 6 jours 180,00 €
+ALPIN;Adulte;né(e) entre 1963 et 2014;tout le domaine alpin d'Aussois;4 h 36,50 € | 1 jour 41,00 € | 2 jours 81,50 € | 3 jours 122,50 € | 4 jours 163,00 € | 5 jours 187,50 € | 6 jours 212,00 €
+ALPIN;Senior;né(e) entre 1952 et 1962;tout le domaine alpin d'Aussois;4 h 34,50 € | 1 jour 39,00 € | 2 jours 77,50 € | 3 jours 116,50 € | 4 jours 155,00 € | 5 jours 178,00 € | 6 jours 201,50 €
+ALPIN;Jour supplémentaire;toutes catégories, après 6 jours;une journée de plus sur le domaine alpin;25,50 € par jour
+ALPIN;Front de neige;tous âges, idéal pour débuter;seulement les téléskis Mulinière et Charrière;17,00 €
+GRATUIT;Gratuit jeunes enfants;né(e) en 2022 ou après;tout le domaine alpin d'Aussois;gratuit sur justificatif d'âge
+GRATUIT;Gratuit seniors;né(e) en 1951 ou avant;tout le domaine alpin d'Aussois;gratuit sur justificatif d'âge
+PIETON;Piéton 1 montée;de 5 à 74 ans, piétons et raquettes;télésiège du Grand Jeu, descente gratuite;9,60 €
+PIETON;Piéton Grand Jeu et Armoise;de 5 à 74 ans, piétons et raquettes;une montée par le Grand Jeu puis l'Armoise, descente gratuite;16,20 €
+PIETON;Piéton 6 jours;de 5 à 74 ans, piétons et raquettes;Grand Jeu et Armoise en illimité pendant 6 jours;54,00 €
+PIETON;Piéton saison;de 5 à 74 ans, piétons et raquettes;Grand Jeu et Armoise en illimité toute la saison;132,00 €
+FAMILLE;Pass Famille+;au moins 4 forfaits 6 jours, dont 2 adultes ou ados et 2 enfants ou ados;10 % de réduction sur le forfait 6 jours, plus 1 jour dans chaque autre domaine de Haute Maurienne Vanoise, le ski nordique et les navettes;adulte ou ado 190,50 € | enfant 162,00 € (6 jours)
+AUTRE;Handiski;titulaires de la carte mobilité inclusion invalidité;forfaits alpins de 1 à 6 jours;50 % de réduction
