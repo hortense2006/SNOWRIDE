@@ -118,8 +118,21 @@ public class GestionnaireView extends ConsoleView {
             afficherMessage("  aucun");
             return;
         }
+        int caches = 0;
         for (Sommet s : sommets) {
-            afficherMessage("  - " + s.getId() + " " + s.getNom());
+            if (model.map.Plan.estPointFictif(s)) {
+                caches++; // points de découpage des pistes, sans intérêt pour le gestionnaire
+                continue;
+            }
+            afficherMessage("  - " + s.getNom() + " (" + (int) s.getAltitude() + " m)");
         }
+        if (caches == sommets.size()) {
+            afficherMessage("  seulement des portions de piste, aucun point important");
+        }
+    }
+
+    // chemin d'un fichier de domaine à charger
+    public String saisirFichier(String contenu) {
+        return lireTexte("Chemin du fichier des " + contenu + " (ex : src/fichiers_textes/domaine_test_" + contenu + ".txt) :");
     }
 }

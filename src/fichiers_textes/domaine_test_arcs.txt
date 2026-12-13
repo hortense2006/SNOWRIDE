@@ -1,0 +1,8 @@
+# id;infrastructure;type;depart;arrivee;distance_m;etat;difficulte;statut
+# petit domaine de test (graphe de la figure II.A.1 du livrable 4)
+T1;Piste AB;PISTE;A;B;5;true;VERTE;TEST
+T2;Piste BD;PISTE;B;D;3;true;BLEUE;TEST
+T3;Piste AC;PISTE;A;C;4;true;ROUGE;TEST
+T4;Piste CD;PISTE;C;D;7;true;BLEUE;TEST
+T5;Piste AD;PISTE;A;D;12;true;NOIRE;TEST
+T6;Telesiege DA;REMONTEE;D;A;20;true;;TEST

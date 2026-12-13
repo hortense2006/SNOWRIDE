@@ -1,0 +1,7 @@
+# categorie;anneeNaissanceMin;anneeNaissanceMax;gratuit
+# regles du forfait alpin d'Aussois, saison 2026-2027
+Gratuit (ne en 2022 ou apres);2022;9999;true
+Enfant;2015;2021;false
+Adulte;1963;2014;false
+Senior;1952;1962;false
+Gratuit (ne en 1951 ou avant);0;1951;true

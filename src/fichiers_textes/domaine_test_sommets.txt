@@ -1,0 +1,6 @@
+# id;nom;altitude_m;TYPE
+# petit domaine de test (graphe de la figure II.A.1 du livrable 4)
+A;Haut du domaine test;2000;Piste
+B;Jonction B;1800;Piste
+C;Restaurant C;1700;Restauration
+D;Bas du domaine test;1500;Accueil

@@ -42,10 +42,15 @@ public class AuthentificationController {
     public boolean inscription() {
         String nom = view.saisirNom();
         String prenom = view.saisirPrenom();
+        // le prénom sert d'identifiant de connexion, il doit être unique
+        if (auth.identifiantExiste(prenom)) {
+            view.afficherErreur("Un compte existe déjà avec l'identifiant « " + prenom + " ». Connectez-vous ou choisissez un autre prénom.");
+            return false;
+        }
         String mdp = view.saisirNouveauMdp();
         try {
             // L'identifiant définitif est généré par Authentification.creerCompte()
-            auth.creerCompte(new Usager(null, nom, prenom, mdp));
+            auth.creerCompte(new Usager(null, prenom, nom, mdp)); // le constructeur attend le prénom puis le nom
             view.afficherCompteCree();
             return true;
         } catch (ExceptionPersonnalisable e) {
@@ -75,10 +80,15 @@ public class AuthentificationController {
             else
             {
                 view.afficherMessage("Identifiants incorrects !");
+                if (!auth.limitesTentatives())
+                {
+                    view.afficherMessage("Il vous reste " + auth.getTentativesRestantes() + " essai(s).");
+                }
             }
         }
 
         view.afficherMessage("Nombre maximal de tentatives atteint !");
+        auth.deconnexion(); // remet le compteur à zéro pour la prochaine tentative depuis l'accueil
         return false;
     }
 

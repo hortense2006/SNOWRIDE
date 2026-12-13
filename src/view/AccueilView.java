@@ -37,11 +37,12 @@ public class AccueilView extends ConsoleView {
     // METHODE n°3
     /**
      * Menu de l'usager non connecté.
-     * @return 1 connexion, 2 inscription, 3 changer de type d'utilisateur
+     * @return 1 connexion, 2 inscription, 3 sans compte, 4 changer de type d'utilisateur
      */
     public int afficherMenuConnexionUsager() {
         return afficherMenu("Espace usager", new String[]{"Me connecter",
                 "M'inscrire",
+                "Continuer sans compte",
                 "Changer de type d'utilisateur"});
     }
 
@@ -65,7 +66,7 @@ public class AccueilView extends ConsoleView {
     // METHODE n°5
     /**
      * Menu du gestionnaire connecté.
-     * @return numéro de l'action choisie (1 à 8)
+     * @return numéro de l'action choisie (1 à 9)
      */
     public int afficherMenuGestionnaire() {
         return afficherMenu("Espace gestionnaire", new String[]{"Consulter le domaine skiable",
@@ -75,6 +76,7 @@ public class AccueilView extends ConsoleView {
                 "Analyser les conséquences d'une fermeture",
                 "Consulter les secteurs",
                 "Consulter l'historique des modifications",
+                "Charger un autre domaine skiable",
                 "Me déconnecter"});
     }
 
@@ -82,5 +84,14 @@ public class AccueilView extends ConsoleView {
     /** Message affiché à la fermeture du programme. */
     public void afficherAuRevoir() {
         afficherMessage("\nAu revoir.");
+    }
+
+    // menu sans compte : consultation et recherches, sans groupes ni profil
+    public int afficherMenuInvite() {
+        return afficherMenu("Espace usager sans compte", new String[]{"Consulter le domaine skiable",
+                "Rechercher un itinéraire",
+                "Rechercher un parcours",
+                "Rechercher une infrastructure",
+                "Retour"});
     }
 }

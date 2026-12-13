@@ -1,5 +1,12 @@
 package view;
 
+import exceptions.RetourException;
+
+import model.map.Sommet;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -13,6 +20,8 @@ public abstract class ConsoleView {
     // ATTRIBUTS
     /** Scanner partagé par toutes les vues (un seul Scanner sur System.in). */
     protected final Scanner sc;
+    // faux pendant les menus qui ont déjà leur propre sortie (quitter, se déconnecter...)
+    private boolean retourActif = true;
 
     // CONSTRUCTEUR
     /**
@@ -49,8 +58,16 @@ public abstract class ConsoleView {
     public String lireTexte(String question) {
         String saisie;
         do {
-            System.out.println(question);
+            // on rappelle qu'on peut revenir en arrière, sauf sur le choix d'un menu
+            if (retourActif && !question.equals("Votre choix :")) {
+                System.out.println(question + "  (retour = revenir en arrière)");
+            } else {
+                System.out.println(question);
+            }
             saisie = sc.nextLine().trim();
+            if (retourActif && saisie.equalsIgnoreCase("retour")) {
+                throw new RetourException();
+            }
             if (saisie.isEmpty()) {
                 afficherErreur("La saisie ne peut pas être vide.");
             }
@@ -135,6 +152,101 @@ public abstract class ConsoleView {
         for (int i = 0; i < options.length; i++) {
             System.out.println(" " + (i + 1) + ". " + options[i]);
         }
-        return lireEntier("Votre choix :", 1, options.length);
+        // bouton retour sur les menus qui n'ont pas déjà une sortie
+        boolean avecRetour = !aDejaUneSortie(options);
+        if (!avecRetour) {
+            boolean avant = retourActif;
+            retourActif = false;
+            try {
+                return lireEntier("Votre choix :", 1, options.length);
+            } finally {
+                retourActif = avant;
+            }
+        }
+        System.out.println(" 0. Retour");
+        int choix = lireEntier("Votre choix :", 0, options.length);
+        if (choix == 0) {
+            throw new RetourException();
+        }
+        return choix;
     }
+
+    // outil : vrai si le menu a déjà une option pour sortir
+    private boolean aDejaUneSortie(String[] options) {
+        for (String o : options) {
+            String t = o.toLowerCase();
+            if (t.contains("retour") || t.contains("quitter") || t.contains("déconnecter") || t.contains("changer de type")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // choix dans une liste : on peut taper le numéro ou une partie du nom
+    // renvoie la position choisie dans la liste
+    public int choisirDansListe(String titre, List<String> libelles) {
+        if (libelles == null || libelles.isEmpty()) {
+            throw new RetourException(); // rien à choisir, on revient au menu
+        }
+        System.out.println();
+        System.out.println("===== " + titre + " =====");
+        for (int i = 0; i < libelles.size(); i++) {
+            System.out.println(String.format(" %2d. %s", i + 1, libelles.get(i)));
+        }
+        while (true) {
+            String saisie = lireTexte("Numéro ou début du nom :");
+            try {
+                int n = Integer.parseInt(saisie);
+                if (n >= 1 && n <= libelles.size()) {
+                    return n - 1;
+                }
+                afficherErreur("Choisissez un numéro entre 1 et " + libelles.size() + ".");
+                continue;
+            } catch (NumberFormatException e) {
+                // ce n'est pas un numéro, on cherche par le nom
+            }
+            List<Integer> trouves = new ArrayList<>();
+            String cherche = simplifier(saisie);
+            for (int i = 0; i < libelles.size(); i++) {
+                if (simplifier(libelles.get(i)).contains(cherche)) {
+                    trouves.add(i);
+                }
+            }
+            if (trouves.size() == 1) {
+                System.out.println("-> " + libelles.get(trouves.get(0)));
+                return trouves.get(0);
+            }
+            if (trouves.isEmpty()) {
+                afficherErreur("Aucun résultat pour « " + saisie + " ».");
+                continue;
+            }
+            // plusieurs résultats : on affiche seulement ceux là
+            System.out.println("Plusieurs résultats :");
+            for (int i : trouves) {
+                System.out.println(String.format(" %2d. %s", i + 1, libelles.get(i)));
+            }
+        }
+    }
+
+    // saisie d'un mot de passe
+    // pas de masquage : la console java bloque ensuite le scanner sous windows
+    public String lireMotDePasse(String question) {
+        return lireTexte(question);
+    }
+
+    // outil : minuscules sans accents pour comparer les noms
+    private static String simplifier(String texte) {
+        String t = Normalizer.normalize(texte.toLowerCase().trim(), Normalizer.Form.NFD);
+        return t.replaceAll("\\p{M}", "");
+    }
+
+    // choix d'un point du domaine dans la liste, du plus haut au plus bas
+    public Sommet choisirPoint(String titre, List<Sommet> points) {
+        List<String> libelles = new ArrayList<>();
+        for (Sommet s : points) {
+            libelles.add(String.format("%-40s %4d m", s.getNom(), (int) s.getAltitude()));
+        }
+        return points.get(choisirDansListe(titre, libelles));
+    }
+
 }

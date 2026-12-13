@@ -60,6 +60,10 @@ public abstract class Arc {
     public double getDuree() {
         return duree;
     }
+    // setter n°2 : sert quand la durée est calculée après le chargement
+    public void setDuree(double duree) {
+        this.duree = duree;
+    }
 
     // METHODE n°1 : Chargement des arcs
     public static HashMap<String, Arc> chargerArcs(String nomFichier, Map<String, Sommet> sommets) throws IOException

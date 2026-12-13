@@ -29,6 +29,9 @@ public class ItineraireController {
     private final ItineraireView view;
     private RechercheItineraire rechercheItineraire;
     private RechercheParcours rechercheParcours;
+    // niveau demandé quand l'usager n'en a pas, gardé pour la session en cours
+    private String niveauSession;
+    private Profil profilSession;
 
     // CONSTRUCTEUR
     /**
@@ -75,16 +78,23 @@ public class ItineraireController {
      * @param g groupe concerné, ou null pour l'usager seul
      */
     public void rechercherItineraire(Groupe g) {
-        Sommet depart = demanderSommet(view.saisirDepart());
-        if (depart == null) return;
-        Sommet arrivee = demanderSommet(view.saisirArrivee());
-        if (arrivee == null) return;
+        Sommet depart = choisirPoint("Point de départ");
+        Sommet arrivee = choisirPoint("Point d'arrivée");
+        if (depart.equals(arrivee)) {
+            view.afficherMessage("Vous êtes déjà à " + depart.getNom() + ".");
+            return;
+        }
 
-        String niveau = getNiveau();
+        // pour un groupe, c'est le niveau du membre le moins à l'aise qui compte
+        String niveau = (g != null && g.getNiveauMinimal() != null) ? g.getNiveauMinimal() : getNiveau();
         String typeGlisse = getTypeGlisse();
         try {
             List<Arc> chemin = rechercherItineraire(depart, arrivee,
                     niveau, typeGlisse, g);
+            if (chemin.isEmpty()) {
+                view.afficherAucunChemin(expliquerEchec(depart, arrivee, g == null ? niveau : g.getNiveauMinimal(), typeGlisse));
+                return;
+            }
             view.afficherItineraire(chemin,
                     rechercheItineraire.calculerDistance(),
                     rechercheItineraire.calculerDuree());
@@ -99,8 +109,7 @@ public class ItineraireController {
      * (distance, durée, nombre de descentes, retour au départ), recherche, affichage.
      */
     public void rechercherParcours() {
-        Sommet depart = demanderSommet(view.saisirDepart());
-        if (depart == null) return;
+        Sommet depart = choisirPoint("Point de départ du parcours");
         double distanceMax = view.saisirDistanceMax();
         double dureeMax = view.saisirDureeMax();
         int nbDescentesMax = view.saisirNombreDescentesMax();
@@ -120,7 +129,13 @@ public class ItineraireController {
                 parcours = rechercheParcours.rechercherParcoursSansRetour();
             }
 
+            if (parcours.isEmpty()) {
+                view.afficherAucunChemin("aucun parcours ne respecte ces limites depuis " + depart.getNom()
+                        + (retourDepart ? " avec retour au départ" : "") + ". Essayez d'augmenter la durée ou la distance.");
+                return;
+            }
             view.afficherItineraire(parcours, rechercheParcours.calculerDistance(), calculerDuree(parcours));
+            view.afficherResumeParcours(rechercheParcours.getNombreDescentes(), rechercheParcours.calculerDistance(), calculerDuree(parcours));
         } catch (ExceptionPersonnalisable e) {
             view.afficherErreur(e.getMessage());
         }
@@ -132,9 +147,13 @@ public class ItineraireController {
      * vers l'infrastructure du type demandé la plus proche.
      */
     public void rechercherInfrastructure() {
-        Sommet depart = demanderSommet(view.saisirDepart());
-        if (depart == null) return;
+        Sommet depart = choisirPoint("Où êtes-vous ?");
         String type = view.saisirTypeInfrastructure();
+        if (depart instanceof model.map.Infrastructure && ((model.map.Infrastructure) depart).getType().equalsIgnoreCase(type)
+                && ((model.map.Infrastructure) depart).isEtat()) {
+            view.afficherMessage("Vous y êtes déjà : " + depart.getNom() + ".");
+            return;
+        }
 
         String niveau = getNiveau();
         String typeGlisse = getTypeGlisse();
@@ -173,10 +192,23 @@ public class ItineraireController {
     // Outil n°3 : niveau de l'usager connecté, ou null s'il n'y en a pas
     private String getNiveau() {
         Usager usager = getUsagerConnecte();
-        if (usager == null) {
-            return null;
+        if (usager != null && usager.getNiveau() != null) {
+            return usager.getNiveau();
         }
-        return usager.getNiveau();
+        // pas de niveau connu : on le demande une fois par session
+        if (niveauSession == null || profilSession != auth.getProfilActif()) {
+            niveauSession = view.saisirNiveauRecherche();
+            profilSession = auth.getProfilActif();
+            if (usager != null && view.lireOuiNon("Enregistrer ce niveau dans votre profil ?")) {
+                usager.setNiveau(niveauSession);
+                try {
+                    auth.sauvegarderProfils();
+                } catch (ExceptionPersonnalisable e) {
+                    view.afficherErreur(e.getMessage());
+                }
+            }
+        }
+        return niveauSession;
     }
 
     // Outil n°4 : type de glisse de l'usager connecté, ou null s'il n'y en a pas
@@ -195,5 +227,31 @@ public class ItineraireController {
             duree += a.getDuree();
         }
         return duree;
+    }
+
+    // accès au plan pour les autres contrôleurs (point de rendez vous)
+    public Plan getPlan() {
+        return plan;
+    }
+
+    // outil : choix d'un point dans la liste des points du domaine
+    private Sommet choisirPoint(String titre) {
+        return view.choisirPoint(titre, plan.getPointsVisibles());
+    }
+
+    // outil : explique pourquoi aucun itinéraire n'a été trouvé
+    private String expliquerEchec(Sommet depart, Sommet arrivee, String niveau, String typeGlisse) {
+        // existe t il un chemin pour un skieur de tous niveaux
+        RechercheItineraire tousNiveaux = new RechercheItineraire(plan, depart, arrivee, "NOIRE", typeGlisse);
+        if (!tousNiveaux.rechercherItineraire(null).isEmpty()) {
+            return "le seul chemin passe par des pistes trop difficiles pour le niveau choisi (" + niveau + ").";
+        }
+        // existe t il un chemin si tout était ouvert
+        RechercheItineraire sansFermeture = new RechercheItineraire(plan, depart, arrivee, "NOIRE", typeGlisse);
+        sansFermeture.setIgnorerFermetures(true);
+        if (!sansFermeture.rechercherItineraire(null).isEmpty()) {
+            return "des pistes ou remontées fermées coupent le chemin en ce moment.";
+        }
+        return "on ne peut pas aller de " + depart.getNom() + " à " + arrivee.getNom() + " sur le domaine (sens des pistes et remontées).";
     }
 }

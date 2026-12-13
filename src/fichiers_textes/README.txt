@@ -15,3 +15,5 @@ Format secteurs : nomSecteur;couleur;sommets;arcsAssocies
 IMPORTANT JAVA : FichiersSecteurs sait lire secteurs.txt (4 champs) ; il faut un chargeur specifique pour sommets/arcs.
 Arc.isEtat() et setEtat() gerent les fermetures par segment. Grouper les segments par infrastructure pour fermer une piste entiere.
 Le graphe initial est une INTERPRETATION du plan, pas une topologie certifiee.
+
+MISE A JOUR : les champs distance_m de arcs.txt sont maintenant remplis avec des longueurs fictives estimees a partir du denivele, pour que Dijkstra puisse tourner. Les durees sont calculees par Plan.calculerDurees().

@@ -1,12 +1,18 @@
 package controller;
 
+import exceptions.ExceptionPersonnalisable;
+import model.groupes.GestionForfaits;
 import model.groupes.Groupe;
 import model.groupes.Membre;
+import model.groupes.PointRendezVous;
+import model.map.Sommet;
 import model.utilisateurs.Authentification;
 import model.utilisateurs.Profil;
 import model.utilisateurs.Usager;
 import view.GroupeView;
 
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,22 +51,32 @@ public class GroupeController {
         }
         boolean retour = false;
         while (!retour) {
-            switch (view.afficherMenuGroupes()) {
-                case 1:
-                    view.afficherGroupes(usager.getGroupe());
-                    break;
-                case 2:
-                    creerGroupe(usager);
-                    break;
-                case 3:
-                    ajouterMembre(usager);
-                    break;
-                case 4:
-                    supprimerGroupe(usager);
-                    break;
-                default:
-                    retour = true;
-                    break;
+            try { // le bouton retour ramène à ce menu
+                switch (view.afficherMenuGroupes()) {
+                    case 1:
+                        view.afficherGroupes(usager.getGroupe());
+                        break;
+                    case 2:
+                        creerGroupe(usager);
+                        break;
+                    case 3:
+                        ajouterMembre(usager);
+                        break;
+                    case 4:
+                        retirerMembre(usager);
+                        break;
+                    case 5:
+                        rechercherItineraireGroupe();
+                        break;
+                    case 6:
+                        supprimerGroupe(usager);
+                        break;
+                    default:
+                        retour = true;
+                        break;
+                }
+            } catch (exceptions.RetourException e) {
+                view.afficherMessage("Retour au menu.");
             }
         }
     }
@@ -75,9 +91,28 @@ public class GroupeController {
             view.afficherErreur("La liste des groupes de l'usager n'est pas initialisée.");
             return;
         }
-        Groupe g = new Groupe(UUID.randomUUID().toString(), view.saisirNomGroupe());
+        String nom = view.saisirNomGroupe();
+        // deux groupes du même nom seraient impossibles à distinguer
+        for (Groupe existant : usager.getGroupe()) {
+            if (existant.getNomGroupe().equalsIgnoreCase(nom)) {
+                view.afficherErreur("Vous avez déjà un groupe « " + nom + " ».");
+                return;
+            }
+        }
+        Groupe g = new Groupe(UUID.randomUUID().toString(), nom);
         usager.ajouterGroupe(g);
         view.afficherMessage("Groupe « " + g.getNomGroupe() + " » créé.");
+        // l'usager fait en général partie de son groupe
+        if (view.lireOuiNon("Vous ajouter vous même au groupe ?")) {
+            String niveau = usager.getNiveau() != null ? usager.getNiveau() : view.saisirNiveau();
+            String glisse = usager.getTypeGlisse() != null ? usager.getTypeGlisse() : view.saisirTypeGlisse();
+            Membre moi = new Membre(usager.getPrenom(), niveau, glisse, false);
+            moi.setAnneeNaissance(view.saisirAnneeNaissance()); // sert au calcul des forfaits
+            g.ajouterMembre(moi);
+        }
+        while (view.lireOuiNon("Ajouter un autre membre maintenant ?")) {
+            ajouterMembreA(g);
+        }
     }
 
     // METHODE n°3
@@ -88,11 +123,7 @@ public class GroupeController {
     public void ajouterMembre(Usager usager) {
         Groupe g = choisirGroupe(usager);
         if (g == null) return;
-        // Création du membre
-        Membre m = new Membre(view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse(),view.saisirEstEnfant());
-        // On ajoutes le groupe au membre
-        g.ajouterMembre(m);
-        view.afficherMessage("Le membre a été ajouté.");
+        ajouterMembreA(g);
     }
 
     // METHODE n°4
@@ -118,6 +149,11 @@ public class GroupeController {
         if (usager == null) return;
         Groupe g = choisirGroupe(usager);
         if (g == null) return;
+        if (g.getNbMembres() == 0) {
+            view.afficherErreur("Le groupe « " + g.getNomGroupe() + " » n'a aucun membre.");
+            return;
+        }
+        view.afficherMessage("L'itinéraire n'utilisera que des pistes " + view.decrireNiveauGroupe(g) + ".");
         itineraireC.rechercherItineraire(g);
     }
 
@@ -133,9 +169,27 @@ public class GroupeController {
         }
         Groupe g = choisirGroupe(usager);
         if (g == null) return;
-        // TODO : demander la position de chaque membre (view.saisirPositionMembre),
-        // appeler le calcul de PointRendezVous puis view.afficherPointRendezVous(point)
-        view.afficherMessage("Point de rendez-vous : fonctionnalité pas encore disponible.");
+        if (g.getNbMembres() < 2) {
+            view.afficherErreur("Il faut au moins deux membres pour chercher un point de rendez-vous.");
+            return;
+        }
+        // position de chaque membre, choisie dans la liste des points
+        HashMap<Membre, String> positions = new HashMap<>();
+        List<Sommet> points = itineraireC.getPlan().getPointsVisibles();
+        for (Membre m : g.getMembres()) {
+            positions.put(m, view.choisirPoint("Où se trouve " + m.getNom() + " ?", points).getId());
+        }
+        String type = view.saisirTypeRendezVous();
+        try {
+            PointRendezVous rdv = new PointRendezVous(itineraireC.getPlan(), g);
+            Sommet point = rdv.rechercherPoint(positions, type);
+            view.afficherPointRendezVous(point);
+            if (point != null) {
+                view.afficherDistancesRendezVous(rdv.getDistanceParMembre());
+            }
+        } catch (ExceptionPersonnalisable e) {
+            view.afficherErreur(e.getMessage());
+        }
     }
 
     // METHODE n°7
@@ -145,15 +199,37 @@ public class GroupeController {
     public void gererForfaits() {
         boolean retour = false;
         while (!retour) {
-            switch (view.afficherMenuForfaits()) {
-                case 1:
-                case 2:
-                    // TODO : brancher sur GestionForfaits quand la classe sera écrite
-                    view.afficherMessage("Gestion des forfaits : fonctionnalité pas encore disponible.");
-                    break;
-                default:
-                    retour = true;
-                    break;
+            try { // le bouton retour ramène à ce menu
+                int choixForfait = view.afficherMenuForfaits();
+                switch (choixForfait) {
+                    case 1:
+                    case 2: {
+                        Usager usager = getUsagerConnecte();
+                        if (usager == null) {
+                            view.afficherErreur("Aucun usager connecté.");
+                            break;
+                        }
+                        Groupe g = choisirGroupe(usager);
+                        if (g == null) break;
+                        GestionForfaits forfaits = chargerForfaits();
+                        java.util.LinkedHashMap<Membre, String> liste = forfaits.forfaitsDuGroupe(g);
+                        if (choixForfait == 2) {
+                            // on garde seulement ceux qui paient
+                            liste.keySet().removeIf(m -> !forfaits.besoinForfait(m));
+                            if (liste.isEmpty() && g.getNbMembres() > 0) {
+                                view.afficherMessage("Personne dans ce groupe n'a besoin d'acheter un forfait.");
+                                break;
+                            }
+                        }
+                        view.afficherForfaits(liste, forfaits.eligiblePassFamille(g));
+                        break;
+                    }
+                    default:
+                        retour = true;
+                        break;
+                }
+            } catch (exceptions.RetourException e) {
+                view.afficherMessage("Retour au menu.");
             }
         }
     }
@@ -175,5 +251,45 @@ public class GroupeController {
             return (Usager) p; // transtypage (downcasting) du Profil en Usager
         }
         return null;
+    }
+
+    // outil n°3 : règles de forfait lues dans le fichier, sinon règles par défaut
+    private GestionForfaits chargerForfaits() {
+        GestionForfaits forfaits = new GestionForfaits();
+        try {
+            forfaits.chargerRegles(FICHIER_FORFAITS);
+        } catch (IOException | ExceptionPersonnalisable e) {
+            view.afficherMessage("Règles de forfait par défaut utilisées (" + e.getMessage() + ").");
+        }
+        return forfaits;
+    }
+
+    // fichier des règles de forfait de la saison
+    private static final String FICHIER_FORFAITS = "src/fichiers_textes/forfaits.txt";
+
+    // outil n°4 : saisie d'un membre puis ajout au groupe, sans doublon de nom
+    private void ajouterMembreA(Groupe g) {
+        Membre m = new Membre(view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse(),view.saisirEstEnfant());
+        m.setAnneeNaissance(view.saisirAnneeNaissance()); // sert au calcul des forfaits
+        if (g.ajouterMembre(m)) {
+            view.afficherMessage(m.getNom() + " a été ajouté(e) au groupe « " + g.getNomGroupe() + " ».");
+        } else {
+            view.afficherErreur("Il y a déjà un membre qui s'appelle " + m.getNom() + " dans ce groupe.");
+        }
+    }
+
+    // methode n°8 : retire un membre d'un groupe après confirmation
+    public void retirerMembre(Usager usager) {
+        Groupe g = choisirGroupe(usager);
+        if (g == null) return;
+        if (g.getNbMembres() == 0) {
+            view.afficherMessage("Ce groupe n'a aucun membre.");
+            return;
+        }
+        Membre m = view.choisirMembre(g);
+        if (view.lireOuiNon("Retirer " + m.getNom() + " du groupe « " + g.getNomGroupe() + " » ?")) {
+            g.supprimerMembre(m);
+            view.afficherMessage(m.getNom() + " a été retiré(e) du groupe.");
+        }
     }
 }

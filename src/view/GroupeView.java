@@ -1,9 +1,11 @@
 package view;
 
 import model.groupes.Groupe;
+import model.groupes.Membre;
 import model.map.Sommet;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -28,6 +30,8 @@ public class GroupeView extends ConsoleView {
         return afficherMenu("Mes groupes", new String[]{"Voir mes groupes",
                 "Créer un groupe",
                 "Ajouter un membre à un groupe",
+                "Retirer un membre d'un groupe",
+                "Itinéraire pour tout un groupe",
                 "Supprimer un groupe",
                 "Retour"});
     }
@@ -38,8 +42,8 @@ public class GroupeView extends ConsoleView {
      * @return 1 consulter, 2 acheter/ajouter, 3 retour
      */
     public int afficherMenuForfaits() {
-        return afficherMenu("Mes forfaits", new String[]{"Consulter mes forfaits",
-                "Ajouter un forfait",
+        return afficherMenu("Mes forfaits", new String[]{"Forfait de chaque membre d'un groupe",
+                "Qui doit acheter un forfait ?",
                 "Retour"});
     }
 
@@ -73,7 +77,14 @@ public class GroupeView extends ConsoleView {
         }
         for (int i = 0; i < groupes.size(); i++) {
             Groupe g = groupes.get(i);
-            afficherMessage(" " + (i + 1) + ". " + g.getNomGroupe() + " (" + g.getNbMembres() + " membre(s))");
+            afficherMessage("\n " + (i + 1) + ". " + g.getNomGroupe() + " (" + g.getNbMembres() + " membre(s))");
+            // détail des membres et niveau commun du groupe
+            for (Membre m : g.getMembres()) {
+                afficherMessage("      " + decrireMembre(m));
+            }
+            if (g.getNiveauMinimal() != null) {
+                afficherMessage("      niveau du groupe : pistes " + PlanView.nomCouleur(g.getNiveauMinimal()) + "s au maximum");
+            }
         }
     }
 
@@ -84,9 +95,11 @@ public class GroupeView extends ConsoleView {
      * @return groupe choisi
      */
     public Groupe choisirGroupe(List<Groupe> groupes) {
-        afficherGroupes(groupes);
-        int choix = lireEntier("Numéro du groupe :", 1, groupes.size());
-        return groupes.get(choix - 1);
+        java.util.List<String> libelles = new java.util.ArrayList<>();
+        for (Groupe g : groupes) {
+            libelles.add(g.getNomGroupe() + " (" + g.getNbMembres() + " membre(s))");
+        }
+        return groupes.get(choisirDansListe("Choisissez un groupe", libelles));
     }
 
     // METHODE n°8
@@ -113,10 +126,92 @@ public class GroupeView extends ConsoleView {
     }
     // METHODE n°10
     public String saisirNiveau(){
-        return lireTexte("Niveau du membre :");
+        int choix = afficherMenu("Niveau du membre (piste la plus difficile qu'il peut descendre)",
+                new String[]{"Verte (débutant)", "Bleue", "Rouge", "Noire (expert)"});
+        return Membre.NIVEAUX.get(choix - 1);
     }
     // METHODE n°11
     public String saisirTypeGlisse(){
-        return lireTexte("Type de glisse du membre:");
+        int choix = afficherMenu("Type de glisse du membre", new String[]{"Ski", "Snowboard", "Luge", "Raquettes"});
+        String[] types = {"SKI", "SNOWBOARD", "LUGE", "RAQUETTES"};
+        return types[choix - 1];
+    }
+
+    // methode n°12 : année de naissance, 0 si l'usager ne veut pas la donner
+    public int saisirAnneeNaissance() {
+        while (true) {
+            int annee = lireEntier("Année de naissance du membre (0 si inconnue) :", 0, java.time.Year.now().getValue());
+            if (annee == 0 || annee >= 1900) {
+                return annee;
+            }
+            afficherErreur("Année invalide.");
+        }
+    }
+    // methode n°13 : type d'infrastructure voulu pour le rendez vous, null pour n'importe où
+    public String saisirTypeRendezVous() {
+        int choix = afficherMenu("Lieu du rendez-vous", new String[]{"N'importe quel point",
+                "Restauration", "Salle Hors-sac", "Sanitaire", "Accueil"});
+        switch (choix) {
+            case 2: return "Restauration";
+            case 3: return "Salle Hors-sac";
+            case 4: return "Sanitaire";
+            case 5: return "Accueil";
+            default: return null;
+        }
+    }
+    // methode n°14 : temps ou distance de chaque membre jusqu'au rendez vous
+    public void afficherDistancesRendezVous(Map<Membre, Double> distances) {
+        for (Map.Entry<Membre, Double> e : distances.entrySet()) {
+            afficherMessage(" " + e.getKey().getNom() + " : " + (int) Math.round(e.getValue()) + " min environ");
+        }
+    }
+    // methode n°15 : forfait de chaque membre et pass famille
+    public void afficherForfaits(Map<Membre, String> forfaits, boolean passFamille) {
+        afficherMessage("\n===== Forfaits du groupe =====");
+        if (forfaits.isEmpty()) {
+            afficherMessage("Le groupe ne contient aucun membre.");
+            return;
+        }
+        for (Map.Entry<Membre, String> e : forfaits.entrySet()) {
+            afficherMessage(" " + e.getKey().getNom() + " : " + e.getValue());
+        }
+        if (passFamille) {
+            afficherMessage("Ce groupe peut bénéficier du Pass Famille+.");
+        }
+        afficherMessage("Remontées accessibles aux piétons : Grand Jeu et Armoise (forfait piéton).");
+        afficherMessage("Information seulement : l'application ne vend pas de forfaits.");
+    }
+
+    // choix d'un membre du groupe
+    public Membre choisirMembre(Groupe g) {
+        java.util.List<String> libelles = new java.util.ArrayList<>();
+        for (Membre m : g.getMembres()) {
+            libelles.add(decrireMembre(m));
+        }
+        return g.getMembres().get(choisirDansListe("Choisissez un membre", libelles));
+    }
+
+    // une ligne lisible pour un membre
+    public String decrireMembre(Membre m) {
+        String texte = m.getNom() + " : pistes " + PlanView.nomCouleur(m.getNiveau()) + "s max";
+        if (m.getTypeGlisse() != null && !m.getTypeGlisse().isBlank()) {
+            texte += ", " + m.getTypeGlisse().toLowerCase();
+        }
+        if (m.isEnfant()) {
+            texte += ", enfant";
+        }
+        if (m.getAnneeNaissance() > 0) {
+            texte += ", né(e) en " + m.getAnneeNaissance();
+        }
+        return texte;
+    }
+
+    // niveau commun d'un groupe en toutes lettres
+    public String decrireNiveauGroupe(Groupe g) {
+        String niveau = g.getNiveauMinimal();
+        if (niveau == null) {
+            return "de tous niveaux";
+        }
+        return PlanView.nomCouleur(niveau) + "s au maximum (niveau du membre le moins à l'aise)";
     }
 }
