@@ -2,6 +2,7 @@ package controller;
 
 import exceptions.ExceptionPersonnalisable;
 import model.groupes.GestionForfaits;
+import model.groupes.InfosForfaits;
 import model.groupes.Groupe;
 import model.groupes.Membre;
 import model.groupes.PointRendezVous;
@@ -101,6 +102,7 @@ public class GroupeController {
         }
         Groupe g = new Groupe(UUID.randomUUID().toString(), nom);
         usager.ajouterGroupe(g);
+        sauvegarderGroupes(); // enregistré tout de suite, même si le programme est coupé
         view.afficherMessage("Groupe « " + g.getNomGroupe() + " » créé.");
         // l'usager fait en général partie de son groupe
         if (view.lireOuiNon("Vous ajouter vous même au groupe ?")) {
@@ -109,6 +111,7 @@ public class GroupeController {
             Membre moi = new Membre(usager.getPrenom(), niveau, glisse, false);
             moi.setAnneeNaissance(view.saisirAnneeNaissance()); // sert au calcul des forfaits
             g.ajouterMembre(moi);
+            sauvegarderGroupes();
         }
         while (view.lireOuiNon("Ajouter un autre membre maintenant ?")) {
             ajouterMembreA(g);
@@ -136,6 +139,7 @@ public class GroupeController {
         if (g == null) return;
         if (view.lireOuiNon("Supprimer le groupe « " + g.getNomGroupe() + " » ?")) {
             usager.supprimerGroupe(g);
+            sauvegarderGroupes();
             view.afficherMessage("Groupe supprimé.");
         }
     }
@@ -213,6 +217,7 @@ public class GroupeController {
                         if (g == null) break;
                         GestionForfaits forfaits = chargerForfaits();
                         java.util.LinkedHashMap<Membre, String> liste = forfaits.forfaitsDuGroupe(g);
+                        ajouterPrix(liste); // prix de la catégorie à côté de chaque membre
                         if (choixForfait == 2) {
                             // on garde seulement ceux qui paient
                             liste.keySet().removeIf(m -> !forfaits.besoinForfait(m));
@@ -224,6 +229,9 @@ public class GroupeController {
                         view.afficherForfaits(liste, forfaits.eligiblePassFamille(g));
                         break;
                     }
+                    case 3:
+                        afficherInfosForfaits();
+                        break;
                     default:
                         retour = true;
                         break;
@@ -272,6 +280,7 @@ public class GroupeController {
         Membre m = new Membre(view.saisirNomMembre(),view.saisirNiveau(),view.saisirTypeGlisse(),view.saisirEstEnfant());
         m.setAnneeNaissance(view.saisirAnneeNaissance()); // sert au calcul des forfaits
         if (g.ajouterMembre(m)) {
+            sauvegarderGroupes();
             view.afficherMessage(m.getNom() + " a été ajouté(e) au groupe « " + g.getNomGroupe() + " ».");
         } else {
             view.afficherErreur("Il y a déjà un membre qui s'appelle " + m.getNom() + " dans ce groupe.");
@@ -289,7 +298,45 @@ public class GroupeController {
         Membre m = view.choisirMembre(g);
         if (view.lireOuiNon("Retirer " + m.getNom() + " du groupe « " + g.getNomGroupe() + " » ?")) {
             g.supprimerMembre(m);
+            sauvegarderGroupes();
             view.afficherMessage(m.getNom() + " a été retiré(e) du groupe.");
+        }
+    }
+
+    // methode n°9 : fiche des forfaits de la station, accessible même sans compte
+    public void afficherInfosForfaits() {
+        InfosForfaits infos = new InfosForfaits();
+        try {
+            infos.charger(InfosForfaits.NOM_FICHIER);
+            view.afficherInfosForfaits(infos.getInfos());
+        } catch (ExceptionPersonnalisable e) {
+            view.afficherErreur(e.getMessage());
+        }
+    }
+
+    // outil n°5 : ajoute le prix à la catégorie de chaque membre quand on le connaît
+    private void ajouterPrix(java.util.LinkedHashMap<Membre, String> liste) {
+        InfosForfaits infos = new InfosForfaits();
+        try {
+            infos.charger(InfosForfaits.NOM_FICHIER);
+        } catch (ExceptionPersonnalisable e) {
+            return; // sans fichier de prix on affiche seulement les catégories
+        }
+        for (java.util.Map.Entry<Membre, String> e : liste.entrySet()) {
+            String prix = infos.prixCourt(e.getValue());
+            if (prix != null) {
+                e.setValue(e.getValue() + " (" + prix + ")");
+            }
+        }
+    }
+
+    // outil n°6 : écrit tous les groupes dans les fichiers après chaque changement
+    private void sauvegarderGroupes() {
+        try {
+            new model.groupes.FichiersGroupes(model.groupes.FichiersGroupes.FICHIER_GROUPES,
+                    model.groupes.FichiersGroupes.FICHIER_MEMBRES).sauvegarder(auth.getProfils().values());
+        } catch (ExceptionPersonnalisable e) {
+            view.afficherErreur("Groupes non enregistrés : " + e.getMessage());
         }
     }
 }

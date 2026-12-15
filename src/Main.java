@@ -134,6 +134,16 @@ public class Main {
                                                     deconnexion = true;
                                                     break;
                                                 }
+                                                case 10: // Quitter directement l'application
+                                                {
+                                                    fichiersGroupes.sauvegarder(auth.getProfils().values());
+                                                    authC.deconnexion();
+                                                    deconnexion = true;
+                                                    exit = true;
+                                                    exitAll = true;
+                                                    accueilV.afficherAuRevoir();
+                                                    break;
+                                                }
                                             }
                                         }
                                         catch (RetourException e)
@@ -161,6 +171,13 @@ public class Main {
                                                 case 2: itineraireC.rechercherItineraire(); break;
                                                 case 3: itineraireC.rechercherParcours(); break;
                                                 case 4: itineraireC.rechercherInfrastructure(); break;
+                                                case 5: groupeC.afficherInfosForfaits(); break;
+                                                case 7: // Quitter directement l'application
+                                                    finInvite = true;
+                                                    exit = true;
+                                                    exitAll = true;
+                                                    accueilV.afficherAuRevoir();
+                                                    break;
                                                 default: finInvite = true; break;
                                             }
                                         }
@@ -174,6 +191,13 @@ public class Main {
                                 case 4 :// Changement d'utilisateur
                                 {
                                     exit = true;
+                                    break;
+                                }
+                                case 5 : // Quitter directement l'application
+                                {
+                                    exit = true;
+                                    exitAll = true;
+                                    accueilV.afficherAuRevoir();
                                     break;
                                 }
                             }
@@ -220,6 +244,14 @@ public class Main {
                                 {
                                     authC.deconnexion();
                                     exit = true;
+                                    break;
+                                }
+                                case 10: // Quitter directement l'application
+                                {
+                                    authC.deconnexion();
+                                    exit = true;
+                                    exitAll = true;
+                                    accueilV.afficherAuRevoir();
                                     break;
                                 }
                             }

@@ -21,6 +21,10 @@ import java.util.Map;
  */
 public class FichiersGroupes {
 
+    // fichiers utilisés par le programme
+    public static final String FICHIER_GROUPES = "src/fichiers_textes/groupes.txt";
+    public static final String FICHIER_MEMBRES = "src/fichiers_textes/membres.txt";
+
     private final String fichierGroupes;
     private final String fichierMembres;
 
